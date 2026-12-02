@@ -1,0 +1,86 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:a="jakarta.faces.passthrough"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:define name="titulo">Auditoría</ui:define>
+
+    <ui:define name="content">
+        <h1 class="h3 mb-1">Auditoría del sistema <small class="text-muted fs-6">(JPA)</small></h1>
+        <p class="text-muted">Bitácora de inicios de sesión, accesos denegados, registros de clientes, pedidos de la tienda y reportes exportados.</p>
+
+        <h:form id="formFiltro" styleClass="card card-body mb-3">
+            <div class="row g-2">
+                <div class="col-12 col-md-3">
+                    <label class="form-label small mb-1" for="formFiltro:filtro">Buscar</label>
+                    <h:inputText id="filtro" value="#{auditoriaBean.filtro}" styleClass="form-control form-control-sm"
+                                 a:placeholder="Usuario o detalle"/>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label small mb-1" for="formFiltro:accion">Evento</label>
+                    <h:selectOneMenu id="accion" value="#{auditoriaBean.sel['accion']}" styleClass="form-select form-select-sm">
+                        <f:selectItem itemValue="" itemLabel="Todos"/>
+                        <f:selectItems value="#{auditoriaBean.acciones}"/>
+                    </h:selectOneMenu>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small mb-1" for="formFiltro:desde">Desde</label>
+                    <h:inputText id="desde" value="#{auditoriaBean.sel['desde']}" styleClass="form-control form-control-sm" a:type="date"/>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small mb-1" for="formFiltro:hasta">Hasta</label>
+                    <h:inputText id="hasta" value="#{auditoriaBean.sel['hasta']}" styleClass="form-control form-control-sm" a:type="date"/>
+                </div>
+                <div class="col-12 col-md-2 d-flex align-items-end gap-2">
+                    <h:commandButton value="Buscar" action="#{auditoriaBean.buscar}" styleClass="btn btn-sm btn-dark"/>
+                    <h:commandButton value="Limpiar" action="#{auditoriaBean.limpiar}" styleClass="btn btn-sm btn-outline-secondary"/>
+                </div>
+            </div>
+        </h:form>
+
+        <div class="card">
+            <h:form id="formTabla">
+                <div class="table-responsive">
+                    <h:dataTable value="#{auditoriaBean.items}" var="e"
+                                 first="#{auditoriaBean.primero}" rows="#{auditoriaBean.filas}"
+                                 styleClass="table table-sm table-hover align-middle mb-0"
+                                 rendered="#{auditoriaBean.total gt 0}">
+                        <h:column>
+                            <f:facet name="header">Fecha</f:facet>
+                            <h:outputText value="#{e.fecha}"><f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm:ss"/></h:outputText>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Usuario</f:facet>
+                            #{e.usuario}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Evento</f:facet>
+                            <h:outputText value="#{e.accion}"
+                                          styleClass="badge #{e.accion eq 'LOGIN_OK' ? 'bg-success' : (e.accion eq 'LOGIN_FALLIDO' or e.accion eq 'LOGIN_BLOQUEADO' or e.accion eq 'ACCESO_DENEGADO' ? 'bg-danger' : 'bg-secondary')}"/>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Detalle</f:facet>
+                            #{e.detalle}
+                        </h:column>
+                    </h:dataTable>
+                </div>
+
+                <h:panelGroup rendered="#{auditoriaBean.total eq 0}" layout="block" styleClass="p-4 text-center text-muted">
+                    No hay eventos de auditoría con esos filtros.
+                </h:panelGroup>
+
+                <div class="d-flex justify-content-between align-items-center px-3 py-2 border-top">
+                    <small class="text-muted">Mostrando #{auditoriaBean.desde}–#{auditoriaBean.hasta} de #{auditoriaBean.total}</small>
+                    <div class="btn-group btn-group-sm">
+                        <h:commandButton value="« Anterior" action="#{auditoriaBean.anterior}"
+                                         disabled="#{not auditoriaBean.hayAnterior}" styleClass="btn btn-outline-dark"/>
+                        <h:commandButton value="Siguiente »" action="#{auditoriaBean.siguiente}"
+                                         disabled="#{not auditoriaBean.haySiguiente}" styleClass="btn btn-outline-dark"/>
+                    </div>
+                </div>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

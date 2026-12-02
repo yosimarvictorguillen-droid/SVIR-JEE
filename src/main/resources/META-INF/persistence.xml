@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Unidad de persistencia JPA de SVIR-JEE (Hibernate ORM 6.6, Jakarta Persistence 3.1).
+
+  - RESOURCE_LOCAL: Tomcat no es un servidor de aplicaciones completo (sin JTA), la aplicacion maneja las transacciones.
+  - Solo se mapea la bitacora de auditoria (com.svir.jee.model.Auditoria); el resto de los modulos usa DAO + JDBC.
+  - La URL, el usuario y la clave de MySQL NO se escriben aqui: JpaUtil los lee de db.properties (la misma
+    configuracion que usa ConexionBD) y los entrega al crear el EntityManagerFactory.
+  - hbm2ddl = none: la tabla auditoria la crea AppStartupListener (y esta en schema.sql).
+-->
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence
+                                 https://jakarta.ee/xml/ns/persistence/persistence_3_1.xsd"
+             version="3.1">
+
+    <persistence-unit name="svirPU" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+        <class>com.svir.jee.model.Auditoria</class>
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+
+        <properties>
+            <property name="hibernate.dialect" value="org.hibernate.dialect.MySQLDialect"/>
+            <property name="hibernate.hbm2ddl.auto" value="none"/>
+            <property name="hibernate.show_sql" value="false"/>
+            <property name="hibernate.connection.pool_size" value="3"/>
+            <!-- Sin integracion con CDI: los beans de la app los maneja Weld -->
+            <property name="hibernate.archive.autodetection" value="none"/>
+        </properties>
+    </persistence-unit>
+</persistence>

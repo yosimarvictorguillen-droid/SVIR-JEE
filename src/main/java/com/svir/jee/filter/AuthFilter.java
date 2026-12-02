@@ -2,6 +2,9 @@ package com.svir.jee.filter;
 
 import com.svir.jee.model.RolUsuario;
 import com.svir.jee.model.Usuario;
+import com.svir.jee.util.Auditor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
@@ -26,6 +29,8 @@ import java.util.Set;
  */
 @WebFilter("/app/*")
 public class AuthFilter implements Filter {
+
+    private static final Logger LOG = LoggerFactory.getLogger(AuthFilter.class);
 
     private static final Map<String, Set<RolUsuario>> PERMISOS = new java.util.HashMap<>();
 
@@ -57,6 +62,7 @@ public class AuthFilter implements Filter {
         PERMISOS.put("/app/jsf/movimientos.xhtml", EnumSet.of(RolUsuario.ADMIN));
         PERMISOS.put("/app/jsf/usuarios.xhtml", EnumSet.of(RolUsuario.ADMIN));
         PERMISOS.put("/app/jsf/reportes.xhtml", EnumSet.of(RolUsuario.ADMIN));
+        PERMISOS.put("/app/jsf/auditoria.xhtml", EnumSet.of(RolUsuario.ADMIN));
     }
 
     @Override
@@ -77,6 +83,8 @@ public class AuthFilter implements Filter {
 
         Set<RolUsuario> rolesPermitidos = PERMISOS.get(path);
         if (rolesPermitidos != null && !rolesPermitidos.contains(usuario.getRol())) {
+            LOG.warn("Acceso denegado: {} ({}) intento entrar a {}", usuario.getEmail(), usuario.getRol(), path);
+            Auditor.registrar(usuario.getEmail(), Auditor.ACCESO_DENEGADO, "Rol " + usuario.getRol() + " intento entrar a " + path);
             resp.sendRedirect(req.getContextPath() + "/app/dashboard?error=sin_permiso");
             return;
         }

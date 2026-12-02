@@ -50,6 +50,11 @@
 
     <session-config>
         <session-timeout>60</session-timeout>
+        <!-- La cookie de sesion no es legible desde JavaScript (mitiga el robo de sesion por XSS) -->
+        <cookie-config>
+            <http-only>true</http-only>
+        </cookie-config>
+        <tracking-mode>COOKIE</tracking-mode>
     </session-config>
 
     <error-page>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Configuracion de Logback (SLF4J) de SVIR-JEE.
+  - Consola: nivel INFO (aparece en catalina.out de Tomcat).
+  - Archivo: ${catalina.base}/logs/svir-jee.log con rotacion diaria (30 dias). Fuera de Tomcat usa la carpeta temporal.
+-->
+<configuration>
+
+    <property name="LOG_DIR" value="${catalina.base:-${java.io.tmpdir}}/logs"/>
+
+    <appender name="CONSOLA" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} %-5level [%thread] %logger{20} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <appender name="ARCHIVO" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/svir-jee.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/svir-jee.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>30</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <charset>UTF-8</charset>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{30} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Codigo propio de la aplicacion -->
+    <logger name="com.svir.jee" level="INFO"/>
+    <!-- Librerias ruidosas -->
+    <logger name="org.apache.poi" level="WARN"/>
+    <logger name="org.jboss.weld" level="WARN"/>
+
+    <root level="WARN">
+        <appender-ref ref="CONSOLA"/>
+        <appender-ref ref="ARCHIVO"/>
+    </root>
+</configuration>

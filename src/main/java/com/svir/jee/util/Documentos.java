@@ -1,31 +1,34 @@
 package com.svir.jee.util;
 
-import java.util.Arrays;
+import com.google.common.collect.ImmutableList;
+import org.apache.commons.lang3.StringUtils;
+
 import java.util.List;
 import java.util.Locale;
 
 /**
  * Documento de identidad del comprador (cliente o invitado). El numero completo es unico en todo el sistema:
  * DNI (8 digitos), carne de extranjeria (9 a 12 letras o numeros) o pasaporte (6 a 12 letras o numeros).
+ * Usa Guava (lista inmutable de tipos) y Apache Commons Lang (StringUtils).
  */
 public final class Documentos {
 
-    public static final List<String> TIPOS = Arrays.asList("DNI", "CE", "PASAPORTE");
+    /** Lista inmutable (Guava): nadie puede agregar ni quitar tipos en tiempo de ejecucion. */
+    public static final List<String> TIPOS = ImmutableList.of("DNI", "CE", "PASAPORTE");
 
     private Documentos() {
     }
 
     /** Devuelve el tipo si es valido; si no, DNI. */
     public static String tipoValido(String tipo) {
-        return tipo != null && TIPOS.contains(tipo.trim().toUpperCase(Locale.ROOT)) ? tipo.trim().toUpperCase(Locale.ROOT) : "DNI";
+        String t = StringUtils.upperCase(StringUtils.trimToEmpty(tipo), Locale.ROOT);
+        return TIPOS.contains(t) ? t : "DNI";
     }
 
     /** Sin espacios ni guiones y en mayusculas, para comparar y guardar de forma uniforme. */
     public static String normalizar(String documento) {
-        if (documento == null) {
-            return "";
-        }
-        return documento.replaceAll("[\\s-]", "").toUpperCase(Locale.ROOT);
+        return StringUtils.defaultString(
+                StringUtils.upperCase(StringUtils.deleteWhitespace(StringUtils.remove(documento, '-')), Locale.ROOT));
     }
 
     /** Mensaje de error si el numero no corresponde al tipo; null si es valido. */

@@ -1,0 +1,142 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:a="jakarta.faces.passthrough"
+                template="/WEB-INF/templates/tienda-layout.xhtml">
+
+    <!-- Si el carrito está vacío, vuelve al carrito antes de mostrar la página -->
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewAction action="#{checkoutBean.verificarCarrito}"/>
+        </f:metadata>
+    </ui:define>
+
+    <ui:define name="titulo">Checkout</ui:define>
+
+    <ui:define name="content">
+        <h3 class="mb-4">Confirmar pedido</h3>
+
+        <!-- El documento ya tiene cuenta: se ofrece iniciar sesión -->
+        <ui:fragment rendered="#{checkoutBean.pedirLogin}">
+            <div class="mb-3">
+                <button type="button" class="btn btn-sm btn-dark" data-bs-toggle="modal" data-bs-target="#authModal"
+                        onclick="mostrarTabAuth('tabLogin')">Ingresar a mi cuenta</button>
+            </div>
+        </ui:fragment>
+
+        <div class="row">
+            <div class="col-md-7">
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h6>Resumen</h6>
+                        <ul class="list-unstyled mb-2">
+                            <ui:repeat value="#{carritoBean.lineas}" var="l">
+                                <li>#{l.cantidad} x #{l.nombre} - S/
+                                    <h:outputText value="#{l.subtotal}"><f:convertNumber pattern="#,##0.00"/></h:outputText></li>
+                            </ui:repeat>
+                        </ul>
+                        <strong>Total: S/ <h:outputText value="#{carritoBean.total}"><f:convertNumber pattern="#,##0.00"/></h:outputText></strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                <div class="card">
+                    <div class="card-body">
+                        <h:form id="formCheckout">
+
+                            <!-- Quien no inició sesión compra como invitado: nombre y documento obligatorios -->
+                            <ui:fragment rendered="#{not clienteSesionBean.logueado}">
+                                <div class="mb-3">
+                                    <h:outputLabel for="nombre" value="Tu nombre" styleClass="form-label"/>
+                                    <h:inputText id="nombre" value="#{checkoutBean.nombre}" maxlength="150"
+                                                 required="#{not clienteSesionBean.logueado}"
+                                                 requiredMessage="Escribe tu nombre para poder registrar el pedido."
+                                                 a:placeholder="Nombre para el pedido"
+                                                 styleClass="form-control #{component.valid ? '' : 'is-invalid'}"/>
+                                    <h:message for="nombre" styleClass="invalid-feedback d-block"/>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Documento</label>
+                                    <div class="input-group">
+                                        <h:selectOneMenu id="tipoDocumento" value="#{checkoutBean.tipoDocumento}"
+                                                         styleClass="form-select" style="max-width:9rem;">
+                                            <f:selectItem itemValue="DNI" itemLabel="DNI"/>
+                                            <f:selectItem itemValue="CE" itemLabel="Carné ext."/>
+                                            <f:selectItem itemValue="PASAPORTE" itemLabel="Pasaporte"/>
+                                        </h:selectOneMenu>
+                                        <h:inputText id="documento" value="#{checkoutBean.documento}" maxlength="12"
+                                                     required="#{not clienteSesionBean.logueado}"
+                                                     requiredMessage="Escribe tu número de documento."
+                                                     a:placeholder="Número de documento"
+                                                     styleClass="form-control #{component.valid ? '' : 'is-invalid'}"/>
+                                    </div>
+                                    <h:message for="documento" styleClass="invalid-feedback d-block"/>
+                                    <div class="form-text">Identifica tus pedidos. Si ya tienes cuenta,
+                                        <a href="#" data-bs-toggle="modal" data-bs-target="#authModal" onclick="mostrarTabAuth('tabLogin')">inicia sesión</a>.</div>
+                                </div>
+                            </ui:fragment>
+
+                            <div class="mb-3">
+                                <label class="form-label d-block">Entrega</label>
+                                <!-- Ajax: al cambiar el modo se muestran u ocultan los campos de delivery -->
+                                <h:selectOneRadio id="modoEntrega" value="#{checkoutBean.modoEntrega}" layout="pageDirection"
+                                                  styleClass="list-unstyled">
+                                    <f:selectItem itemValue="tienda" itemLabel="Recojo en tienda"/>
+                                    <f:selectItem itemValue="delivery" itemLabel="Delivery"/>
+                                    <f:ajax event="change" render="camposDelivery"/>
+                                </h:selectOneRadio>
+                            </div>
+
+                            <h:panelGroup id="camposDelivery" layout="block">
+                                <ui:fragment rendered="#{checkoutBean.delivery}">
+                                    <div class="mb-2">
+                                        <h:outputLabel for="direccion" value="Dirección" styleClass="form-label"/>
+                                        <h:inputText id="direccion" value="#{checkoutBean.direccion}" maxlength="255"
+                                                     styleClass="form-control"/>
+                                    </div>
+                                    <div class="mb-2">
+                                        <h:outputLabel for="telefono" value="Teléfono" styleClass="form-label"/>
+                                        <h:inputText id="telefono" value="#{checkoutBean.telefono}" maxlength="30"
+                                                     styleClass="form-control"/>
+                                    </div>
+                                    <div class="mb-2">
+                                        <h:outputLabel for="referencia" value="Referencia (opcional)" styleClass="form-label"/>
+                                        <h:inputText id="referencia" value="#{checkoutBean.referencia}" maxlength="255"
+                                                     styleClass="form-control"/>
+                                    </div>
+                                    <h:inputHidden id="gps" value="#{checkoutBean.gps}"/>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary mb-3" onclick="marcarUbicacion()">
+                                        <i class="bi bi-geo-alt"></i> Marcar mi ubicación actual
+                                    </button>
+                                </ui:fragment>
+                            </h:panelGroup>
+
+                            <h:commandButton value="Confirmar pedido" action="#{checkoutBean.confirmar}"
+                                             styleClass="btn btn-amber w-100"/>
+                        </h:form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            //<![CDATA[
+            // Guarda las coordenadas del navegador en el campo oculto del formulario JSF.
+            function marcarUbicacion() {
+                if (!navigator.geolocation) {
+                    alert("Tu navegador no soporta geolocalización.");
+                    return;
+                }
+                navigator.geolocation.getCurrentPosition(function (pos) {
+                    document.getElementById("formCheckout:gps").value = pos.coords.latitude + "," + pos.coords.longitude;
+                    alert("Ubicación marcada correctamente.");
+                }, function () {
+                    alert("No se pudo obtener tu ubicación.");
+                });
+            }
+            //]]>
+        </script>
+    </ui:define>
+</ui:composition>

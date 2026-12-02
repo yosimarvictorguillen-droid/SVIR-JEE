@@ -8,9 +8,17 @@ import com.svir.jee.model.Ingrediente;
 import com.svir.jee.model.Pedido;
 import com.svir.jee.model.Producto;
 
+import com.svir.jee.util.Auditor;
+import com.svir.jee.util.ExcelExportador;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
 
+import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.sql.SQLException;
@@ -23,6 +31,7 @@ import java.util.List;
 public class ReporteBean implements Serializable {
 
     private static final long serialVersionUID = 1L;
+    private static final Logger LOG = LoggerFactory.getLogger(ReporteBean.class);
     private static final PedidoDAO DAO_PEDIDO = new PedidoDAO();
     private static final ProductoDAO DAO_PRODUCTO = new ProductoDAO();
     private static final IngredienteDAO DAO_INGREDIENTE = new IngredienteDAO();
@@ -48,6 +57,35 @@ public class ReporteBean implements Serializable {
         hastaAplicado = hasta;
         pedidos = null;
         totalVentas = null;
+    }
+
+    /** Descarga el reporte del rango aplicado como archivo Excel (Apache POI). */
+    public void exportarExcel() {
+        consultar();
+        FacesContext fc = FacesContext.getCurrentInstance();
+        if (fc.isValidationFailed() || fc.getMessageList().stream().anyMatch(m -> m.getSeverity().compareTo(
+                jakarta.faces.application.FacesMessage.SEVERITY_ERROR) >= 0)) {
+            return;
+        }
+        try {
+            byte[] xlsx = ExcelExportador.reporte(desdeAplicado, hastaAplicado, getPedidos(), getTotalVentas(),
+                    getProductosStockBajo(), getIngredientesStockBajo());
+            ExternalContext ec = fc.getExternalContext();
+            ec.responseReset();
+            ec.setResponseContentType(ExcelExportador.CONTENT_TYPE);
+            ec.setResponseContentLength(xlsx.length);
+            ec.setResponseHeader("Content-Disposition",
+                    "attachment; filename=\"" + ExcelExportador.nombreArchivo(desdeAplicado, hastaAplicado) + "\"");
+            ec.getResponseOutputStream().write(xlsx);
+            fc.responseComplete();
+            LOG.info("Reporte Excel descargado desde JSF ({} a {})", desdeAplicado, hastaAplicado);
+            Object u = fc.getExternalContext().getSessionMap().get("usuario");
+            Auditor.registrar(u instanceof com.svir.jee.model.Usuario usuario ? usuario.getEmail() : null, Auditor.REPORTE_EXCEL,
+                    "JSF " + desdeAplicado + " a " + hastaAplicado);
+        } catch (IOException e) {
+            LOG.error("No se pudo generar el reporte Excel", e);
+            Mensajes.error("No se pudo generar el archivo de Excel.");
+        }
     }
 
     public List<Pedido> getPedidos() {

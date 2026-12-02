@@ -1,6 +1,10 @@
 package com.svir.jee.util;
 
-/** Utilidades para texto libre que escribe el usuario. */
+import com.google.common.base.Splitter;
+import com.google.common.base.Strings;
+import org.apache.commons.lang3.StringUtils;
+
+/** Utilidades para texto libre que escribe el usuario (usa Guava y Apache Commons Lang). */
 public final class Textos {
 
     private Textos() {
@@ -12,11 +16,8 @@ public final class Textos {
      * Devuelve "" si el texto es nulo o queda vacio.
      */
     public static String limpiar(String texto, int maximo) {
-        if (texto == null) {
-            return "";
-        }
-        String limpio = texto.replaceAll("[<>&\"'`|]", "").trim();
-        return limpio.length() > maximo ? limpio.substring(0, maximo).trim() : limpio;
+        String limpio = Strings.nullToEmpty(texto).replaceAll("[<>&\"'`|]", "").trim();
+        return StringUtils.left(limpio, maximo).trim();
     }
 
     /**
@@ -37,12 +38,9 @@ public final class Textos {
         if (nombre == null) {
             return set;
         }
-        String base = java.text.Normalizer.normalize(nombre, java.text.Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "").toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9ñ ]", " ");
-        for (String p : base.trim().split("\\s+")) {
-            if (!p.isEmpty()) {
-                set.add(p);
-            }
+        String base = StringUtils.stripAccents(nombre).toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9ñ ]", " ");
+        for (String p : Splitter.on(' ').omitEmptyStrings().trimResults().split(base)) {
+            set.add(p);
         }
         return set;
     }

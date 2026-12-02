@@ -51,6 +51,19 @@ public final class ConexionBD {
         return INSTANCIA;
     }
 
+    /** Datos de conexion para otras capas (por ejemplo JPA) que abren sus propias conexiones. */
+    public String getUrl() {
+        return url;
+    }
+
+    public String getUsuario() {
+        return usuario;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
     /**
      * Abre y devuelve una conexion JDBC nueva. El llamador es responsable
      * de cerrarla (usar try-with-resources).

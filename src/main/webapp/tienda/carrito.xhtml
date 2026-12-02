@@ -1,0 +1,76 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:a="jakarta.faces.passthrough"
+                template="/WEB-INF/templates/tienda-layout.xhtml">
+
+    <ui:define name="titulo">Carrito</ui:define>
+
+    <ui:define name="content">
+        <h3 class="mb-4">Tu carrito</h3>
+
+        <h:form id="formCarrito">
+            <ui:fragment rendered="#{carritoBean.vacio}">
+                <p class="text-muted">Tu carrito está vacío.
+                    <h:link outcome="/tienda/catalogo" value="Ver catálogo"/></p>
+            </ui:fragment>
+
+            <ui:fragment rendered="#{not carritoBean.vacio}">
+                <!-- Tabla de datos JSF: la cantidad y el botón de quitar se actualizan con Ajax -->
+                <h:dataTable id="tablaCarrito" value="#{carritoBean.lineas}" var="linea"
+                             styleClass="table bg-white align-middle">
+                    <h:column>
+                        <f:facet name="header">Producto</f:facet>
+                        #{linea.nombre}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Precio</f:facet>
+                        S/ <h:outputText value="#{linea.precio}"><f:convertNumber pattern="#,##0.00"/></h:outputText>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Cantidad</f:facet>
+                        <h:inputText id="cantidad" value="#{carritoBean.items[linea.productoId]}"
+                                     required="true" requiredMessage="Indica la cantidad."
+                                     converterMessage="La cantidad debe ser un número entero."
+                                     validatorMessage="La cantidad debe estar entre 0 y el stock disponible."
+                                     a:type="number" a:min="0" a:max="#{linea.stock}"
+                                     styleClass="form-control form-control-sm" style="width:90px;">
+                            <f:converter converterId="jakarta.faces.Integer"/>
+                            <f:validateLongRange minimum="0" maximum="#{linea.stock}"/>
+                            <f:ajax event="change" listener="#{carritoBean.normalizar}"
+                                    render="@form :carritoContador :mensajes"/>
+                        </h:inputText>
+                        <h:message for="cantidad" styleClass="text-danger small d-block"/>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Subtotal</f:facet>
+                        S/ <h:outputText value="#{linea.subtotal}"><f:convertNumber pattern="#,##0.00"/></h:outputText>
+                    </h:column>
+                    <h:column>
+                        <h:commandLink action="#{carritoBean.eliminar(linea.productoId)}"
+                                       styleClass="btn btn-sm btn-outline-danger" title="Quitar">
+                            <i class="bi bi-trash"></i>
+                            <f:ajax execute="@this" render="@form :carritoContador :mensajes"/>
+                        </h:commandLink>
+                    </h:column>
+                </h:dataTable>
+
+                <p class="text-end fs-5">
+                    <strong>Total: S/ <h:outputText value="#{carritoBean.total}"><f:convertNumber pattern="#,##0.00"/></h:outputText></strong>
+                </p>
+
+                <div class="d-flex justify-content-between">
+                    <div class="d-flex gap-2">
+                        <h:link outcome="/tienda/catalogo" value="Seguir comprando" styleClass="btn btn-outline-secondary"/>
+                        <h:commandLink action="#{carritoBean.vaciar}" styleClass="btn btn-outline-danger">
+                            Vaciar carrito
+                            <f:ajax execute="@this" render="@form :carritoContador :mensajes"/>
+                        </h:commandLink>
+                    </div>
+                    <h:link outcome="/tienda/checkout" value="Ir a pagar" styleClass="btn btn-amber"/>
+                </div>
+            </ui:fragment>
+        </h:form>
+    </ui:define>
+</ui:composition>

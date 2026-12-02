@@ -5,6 +5,6 @@
     if (session.getAttribute("usuario") != null) {
         response.sendRedirect(request.getContextPath() + "/app/dashboard");
     } else {
-        response.sendRedirect(request.getContextPath() + "/home");
+        response.sendRedirect(request.getContextPath() + "/tienda/home.xhtml");
     }
 %>

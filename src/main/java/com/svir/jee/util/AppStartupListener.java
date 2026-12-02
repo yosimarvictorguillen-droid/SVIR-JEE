@@ -2,6 +2,7 @@ package com.svir.jee.util;
 
 import com.svir.jee.dao.UsuarioDAO;
 import com.svir.jee.db.ConexionBD;
+import com.svir.jee.db.JpaUtil;
 import com.svir.jee.model.RolUsuario;
 import com.svir.jee.model.Usuario;
 
@@ -13,8 +14,9 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Al arrancar la aplicacion, si la tabla usuarios esta vacia, crea un
@@ -24,7 +26,7 @@ import java.util.logging.Logger;
 @WebListener
 public class AppStartupListener implements ServletContextListener {
 
-    private static final Logger LOG = Logger.getLogger(AppStartupListener.class.getName());
+    private static final Logger LOG = LoggerFactory.getLogger(AppStartupListener.class);
 
     @Override
     public void contextInitialized(ServletContextEvent sce) {
@@ -35,6 +37,7 @@ public class AppStartupListener implements ServletContextListener {
         asegurarColumnaNombreInvitado();
         asegurarColumnasComprobante();
         asegurarModeloDocumentos();
+        asegurarTablaAuditoria();
 
         UsuarioDAO usuarioDAO = new UsuarioDAO();
         try {
@@ -46,10 +49,10 @@ public class AppStartupListener implements ServletContextListener {
                 admin.setRol(RolUsuario.ADMIN);
                 admin.setActivo(true);
                 usuarioDAO.crear(admin);
-                LOG.info("Usuario ADMIN por defecto creado: admin@dulcemomento.com / Admin123!");
+                LOG.info("Usuario ADMIN por defecto creado: admin@dulcemomento.com. Cambia la contrasena inicial al ingresar.");
             }
         } catch (SQLException e) {
-            LOG.log(Level.SEVERE, "No se pudo verificar/crear el usuario ADMIN por defecto. "
+            LOG.error("No se pudo verificar/crear el usuario ADMIN por defecto. "
                     + "Revisa que la base de datos 'reposteria_jee' exista y este accesible.", e);
         }
     }
@@ -77,7 +80,7 @@ public class AppStartupListener implements ServletContextListener {
                 LOG.info("Migracion: columna pedidos.nombre_invitado creada; pedidos antiguos completados: " + completados);
             }
         } catch (SQLException e) {
-            LOG.log(Level.SEVERE, "No se pudo verificar/crear la columna pedidos.nombre_invitado.", e);
+            LOG.error("No se pudo verificar/crear la columna pedidos.nombre_invitado.", e);
         }
     }
 
@@ -105,7 +108,7 @@ public class AppStartupListener implements ServletContextListener {
                 LOG.info("Migracion: columnas de comprobante creadas en pedidos.");
             }
         } catch (SQLException e) {
-            LOG.log(Level.SEVERE, "No se pudieron crear las columnas de comprobante en pedidos.", e);
+            LOG.error("No se pudieron crear las columnas de comprobante en pedidos.", e);
         }
     }
 
@@ -155,12 +158,12 @@ public class AppStartupListener implements ServletContextListener {
                     ddl.executeUpdate("ALTER TABLE clientes ADD UNIQUE KEY uq_cliente_documento (dni)");
                     LOG.info("Migracion: indice unico del documento de clientes creado.");
                 } catch (SQLException e) {
-                    LOG.log(Level.WARNING, "No se pudo crear el indice unico clientes.dni (hay documentos repetidos). "
+                    LOG.warn("No se pudo crear el indice unico clientes.dni (hay documentos repetidos). "
                             + "Corrige los clientes duplicados; la aplicacion igual valida la unicidad.", e);
                 }
             }
         } catch (SQLException e) {
-            LOG.log(Level.SEVERE, "No se pudo migrar el modelo de documentos e invitados.", e);
+            LOG.error("No se pudo migrar el modelo de documentos e invitados.", e);
         }
     }
 
@@ -182,8 +185,27 @@ public class AppStartupListener implements ServletContextListener {
         }
     }
 
+    /** Crea la tabla de la bitacora de auditoria (entidad JPA Auditoria) si todavia no existe. */
+    private void asegurarTablaAuditoria() {
+        try (Connection con = ConexionBD.getInstancia().obtenerConexion();
+             Statement ddl = con.createStatement()) {
+            ddl.executeUpdate("CREATE TABLE IF NOT EXISTS auditoria ("
+                    + "id BIGINT AUTO_INCREMENT PRIMARY KEY, "
+                    + "fecha DATETIME(6) NOT NULL, "
+                    + "usuario VARCHAR(150) NOT NULL, "
+                    + "accion VARCHAR(40) NOT NULL, "
+                    + "detalle VARCHAR(500) NULL, "
+                    + "INDEX idx_auditoria_fecha (fecha), "
+                    + "INDEX idx_auditoria_accion (accion)"
+                    + ") ENGINE=InnoDB");
+        } catch (SQLException e) {
+            LOG.error("No se pudo crear la tabla de auditoria.", e);
+        }
+    }
+
     @Override
     public void contextDestroyed(ServletContextEvent sce) {
-        // nada que liberar
+        JpaUtil.cerrar();
+        LOG.info("Aplicacion detenida");
     }
 }

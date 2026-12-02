@@ -231,6 +231,20 @@ CREATE TABLE movimientos_ingrediente (
 ) ENGINE=InnoDB;
 
 -- ============================================================
+-- Bitacora de auditoria (entidad JPA com.svir.jee.model.Auditoria)
+-- Tambien la crea AppStartupListener al arrancar si no existe.
+-- ============================================================
+CREATE TABLE auditoria (
+    id        BIGINT AUTO_INCREMENT PRIMARY KEY,
+    fecha     DATETIME(6) NOT NULL,
+    usuario   VARCHAR(150) NOT NULL,
+    accion    VARCHAR(40) NOT NULL,
+    detalle   VARCHAR(500) NULL,
+    INDEX idx_auditoria_fecha (fecha),
+    INDEX idx_auditoria_accion (accion)
+) ENGINE=InnoDB;
+
+-- ============================================================
 -- Datos semilla
 -- ============================================================
 

@@ -113,7 +113,7 @@
                 <span class="text-muted small">
                     <i class="bi bi-person-circle"></i> <%= usuario.getNombre() %> (<%= usuario.getRol() %>)
                 </span>
-                <a href="<%= ctx %>/catalogo" target="_blank" class="btn btn-sm btn-outline-secondary">
+                <a href="<%= ctx %>/tienda/catalogo.xhtml" target="_blank" class="btn btn-sm btn-outline-secondary">
                     <i class="bi bi-shop"></i> Tienda
                 </a>
                 <a href="<%= ctx %>/logout" class="btn btn-sm btn-outline-secondary">

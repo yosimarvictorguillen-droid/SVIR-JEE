@@ -1,191 +1,128 @@
 # SVIR-JEE — Sistema de Ventas e Inventario para Repostería
 
-Versión **Java EE clásica** (JSP + Servlets + JDBC, sin frameworks) del
-sistema SVIR original (que usa Spring Boot). Mismo dominio de negocio
-(pastelería "Dulce Momento"), pensado para cumplir la rúbrica de
-Desarrollo Web Integrado: Tomcat como Web Container, JDBC puro con clase
-de conexión singleton, JSP con directivas/scriptlets, y MySQL con DER
-normalizado.
+Sistema web de la repostería **Dulce Momento** (curso Desarrollo Web Integrado, UTP, Grupo 7). Java EE sobre
+Tomcat: dos paneles para el personal (JSP y Jakarta Faces), una **tienda pública en JSF**, una **API REST** y MySQL.
 
 ---
 
 ## Stack tecnológico
 
-- **Java 21** + **Jakarta EE 10** (`jakarta.servlet-api` 6.0, JSP 3.1)
-- **Apache Tomcat 11**
-- **JDBC puro** (MySQL Connector/J) — sin JPA/Hibernate. Todas las
-  consultas usan `PreparedStatement`; las transacciones se manejan a mano
-  (`Connection.setAutoCommit(false)` + `commit()`/`rollback()`).
-- **jBCrypt** para hash de contraseñas.
-- **MySQL 8**
-- **Maven** (empaqueta un `.war`)
-- Frontend: HTML5 + CSS3 + Bootstrap 5 (CDN) + JavaScript vanilla. Vistas
-  dinámicas en JSP (scriptlets `<% %>`, expresiones `<%= %>`, directivas
-  `<%@ %>` e incluso una declaración `<%! %>`), sin JSTL/EL (para dejar
-  explícito el uso de "fundamentos de JSP" que pide la rúbrica).
+| Capa | Tecnología |
+|---|---|
+| Lenguaje y servidor | Java 21, Apache Tomcat 11 (Jakarta EE 11), Maven (`.war`) |
+| Interfaz | Jakarta Faces 4.1 (Mojarra) + Facelets, JSP/Servlets, Bootstrap 5, Ajax (`f:ajax`) y jQuery |
+| Beans | CDI (Weld 6): `@ViewScoped`, `@SessionScoped`, `@RequestScoped` |
+| API | Jakarta REST (Jersey 3.1) + Jackson, rutas `/api/*` |
+| Datos | MySQL 8 · DAO con JDBC puro (`PreparedStatement`) · JPA/Hibernate para la bitácora (`persistence.xml`) |
+| Librerías | Google Guava, Apache Commons Lang, Apache POI (Excel), Logback/SLF4J, jBCrypt |
+| Pruebas | JUnit 5 + Mockito: 56 pruebas (unitarias, integración, API y seguridad) |
+
+Documentación técnica en [`docs/`](docs): [arquitectura](docs/ARQUITECTURA.md), [API REST](docs/API.md),
+[base de datos](docs/BASE_DE_DATOS.md), [pruebas y seguridad](docs/PRUEBAS.md) y [despliegue](docs/DESPLIEGUE.md).
 
 ---
 
-## Módulos implementados
+## Módulos
 
-| Módulo | Rutas | Roles |
+### Tienda pública (JSF, sin login de personal)
+
+| Página | Ruta | Qué hace |
 |---|---|---|
-| Login / Logout | `/login`, `/logout` | Público |
-| Dashboard | `/app/dashboard` | Todos |
-| Productos (CRUD) | `/app/productos` | ADMIN, VENTAS |
-| Ingredientes (CRUD + movimientos de stock) | `/app/ingredientes` | ADMIN, COCINA |
-| Recetas (ingrediente + cantidad por producto) | `/app/recetas` | ADMIN, COCINA |
-| Producción (para stock o por pedido; termina/cancela) | `/app/producciones` | ADMIN, COCINA |
-| Clientes (CRUD interno) | `/app/clientes` | ADMIN, VENTAS |
-| Pedidos (alta con detalle, cambiar estado, cancelar) | `/app/pedidos` | ADMIN, VENTAS |
-| Punto de Venta (carrito + comprobante + ticket) | `/app/pos` | ADMIN, VENTAS |
-| Repartidor (pedidos delivery: para recoger / en camino / entregados) | `/app/repartidor` | ADMIN, VENTAS, REPARTIDOR |
-| Movimientos (auditoría de stock, solo lectura) | `/app/movimientos` | ADMIN |
-| Usuarios (personal interno) | `/app/usuarios` | ADMIN |
-| Reportes (ventas por rango de fechas + stock bajo) | `/app/reportes` | ADMIN |
-| **Tienda web pública** (sin login de personal): home, catálogo, carrito, checkout (recojo o delivery con GPS), mis pedidos (historial o seguimiento por número), registro/login de clientes | `/home`, `/catalogo`, `/carrito`, `/checkout`, `/mis-pedidos`, `/cliente/login`, `/cliente/registro`, `/cliente/logout` | Público |
+| Inicio | `/tienda/home.xhtml` | Presentación y productos destacados. |
+| Catálogo | `/tienda/catalogo.xhtml` | Buscador con Ajax y botón *Agregar* que actualiza el carrito sin recargar. |
+| Carrito | `/tienda/carrito.xhtml` | Tabla de datos JSF; cantidades y quitar con Ajax. |
+| Checkout | `/tienda/checkout.xhtml` | Recojo o delivery (dirección y GPS). Invitado con documento único o cliente con sesión. |
+| Mis pedidos | `/tienda/mis-pedidos.xhtml` | Historial, búsqueda por número, nombre o teléfono; el estado se refresca con jQuery + API. |
+| Registro / ingreso | modal en todas las páginas | Documento único (DNI, CE o pasaporte); vincula compras anteriores como invitado. |
 
-Roles de personal: `ADMIN`, `VENTAS`, `COCINA`, `REPARTIDOR` (sesión vía
-`HttpSession`, filtro `AuthFilter` protege todo `/app/*` según rol).
+Las URL antiguas (`/home`, `/catalogo`, `/carrito`, `/checkout`, `/mis-pedidos`) redirigen a estas páginas.
+
+### Panel del personal
+
+Roles: `ADMIN`, `VENTAS`, `COCINA`, `REPARTIDOR` (sesión `HttpSession`, `AuthFilter` protege `/app/*`).
+
+| Módulo | JSP | JSF | Roles |
+|---|---|---|---|
+| Dashboard | `/app/dashboard` | `/app/jsf/dashboard.xhtml` | Todos |
+| Productos, Clientes, Invitados, Pedidos, Punto de venta | `/app/...` | `/app/jsf/....xhtml` | ADMIN, VENTAS |
+| Ingredientes, Recetas, Producción | `/app/...` | `/app/jsf/....xhtml` | ADMIN, COCINA |
+| Reparto | `/app/repartidor` | `/app/jsf/repartidor.xhtml` | ADMIN, VENTAS, REPARTIDOR |
+| Movimientos, Usuarios, Reportes (con **Exportar a Excel**) | `/app/...` | `/app/jsf/....xhtml` | ADMIN |
+| **Auditoría** (bitácora JPA) | — | `/app/jsf/auditoria.xhtml` | ADMIN |
+
+Login del personal: JSP en `/login`, JSF en `/jsf/login.xhtml` (comparten la misma sesión).
+
+### API REST
+
+`GET /api/productos`, `GET /api/productos/{id}`, `GET /api/pedidos/{id}/estado` (públicos) y
+`PUT /api/pedidos/{id}/estado` (personal con sesión). Detalle y ejemplos en [`docs/API.md`](docs/API.md).
 
 ---
 
 ## Lógica transaccional destacada
 
-- **Crear pedido**: por cada línea, atiende de inmediato lo que el stock
-  permita, descuenta `productos.stock` y registra `movimientos_producto`
-  (SALIDA/VENTA) — todo en una sola transacción JDBC (`PedidoDAO.crear`).
-- **Cancelar pedido**: devuelve el stock atendido y registra el
-  movimiento de reversa (`PedidoDAO.cancelar`).
-- **Crear producción**: exige receta configurada para cada producto;
-  descuenta los ingredientes necesarios (`cantidad_receta × cantidad_a_producir`)
-  y falla si no alcanza el stock (`ProduccionDAO.crear`).
-- **Terminar producción**: suma el stock producido al producto, registra
-  el movimiento (ENTRADA/PRODUCCION) y, si la orden viene de un pedido,
-  actualiza `cantidad_atendida` de sus líneas y recalcula el estado del
-  pedido (`ProduccionDAO.terminar` + `PedidoDAO.aplicarProduccionAPedido`).
-- **Cancelar producción**: devuelve al stock los ingredientes que se
-  habían descontado (`ProduccionDAO.cancelar`).
-- **Movimiento manual de ingrediente**: ENTRADA/SALIDA son delta, AJUSTE
-  fija el stock al valor exacto indicado (`IngredienteDAO.registrarMovimiento`).
+- **Crear pedido**: atiende de inmediato lo que el stock permita, descuenta `productos.stock` y registra el
+  movimiento, todo en una sola transacción JDBC (`PedidoDAO.crear`).
+- **Cancelar pedido**: devuelve el stock atendido y registra la reversa.
+- **Producción**: exige receta, descuenta ingredientes, suma stock al terminar y actualiza el pedido de origen.
+- **Documento único**: un documento pertenece a una sola persona (cliente o invitado); al registrarse, las compras
+  como invitado se vinculan solo si demuestra un pedido anterior (límite de 5 intentos cada 15 minutos).
 
-Todas estas operaciones abren su propia `Connection`, hacen
-`setAutoCommit(false)`, y en caso de error ejecutan `rollback()` antes de
-relanzar la excepción — así que si algo falla a mitad de camino, nada
-queda a medias en la base de datos.
+Cada operación abre su propia `Connection`, usa `setAutoCommit(false)` y hace `rollback()` si algo falla.
 
 ---
 
-## Estructura del proyecto 
+## Seguridad
+
+BCrypt, límite de intentos, cambio de sesión al ingresar, `AuthFilter` por rol, consultas con parámetros, texto
+limpio/escapado, cabeceras HTTP de seguridad, cookie `HttpOnly` y bitácora de auditoría. Resultados de las pruebas y
+observaciones pendientes en [`docs/PRUEBAS.md`](docs/PRUEBAS.md).
+
+---
+
+## Estructura del proyecto
 
 ```
 SVIR-JEE/
 ├── pom.xml
-├── schema.sql                        # DER completo (11 tablas) + datos semilla
-├── prototipos/                       # 3 alternativas de UI estáticas (rúbrica cap. 3)
-│   ├── alternativa-1/  (Bootstrap clásico, ámbar)
-│   ├── alternativa-2/  (panel oscuro estilo SaaS)
-│   └── alternativa-3/  (minimalista, un solo acento)
-└── src/main/
-    ├── resources/
-    │   ├── db.properties.example     # plantilla (el real NO se sube a git)
-    ├── java/com/svir/jee/
-    │   ├── db/ConexionBD.java        # singleton JDBC (DriverManager)
-    │   ├── model/                    # POJOs + enums
-    │   ├── dao/                      # acceso a datos, JDBC puro
-    │   ├── filter/                   # EncodingFilter, AuthFilter
-    │   ├── util/                     # PasswordUtil (BCrypt), AppStartupListener
-    │   └── servlet/                  # un servlet por recurso (patrón Front Controller simple)
-    └── webapp/
-        ├── WEB-INF/
-        │   ├── web.xml
-        │   └── views/                 # JSP del panel interno (+ common/header-footer)
-        │       └── tienda/            # JSP de la tienda pública (+ su propio header/footer)
-        └── assets/css/
+├── schema.sql                  # 14 tablas + datos de ejemplo
+├── deploy.bat                  # despliegue en Tomcat
+├── scripts/                    # backup-bd.bat, restore-bd.bat
+├── docs/                       # documentación técnica (Markdown)
+├── prototipos/                 # 3 alternativas de UI estáticas
+└── src/
+    ├── main/java/com/svir/jee/
+    │   ├── api/                # recursos REST + DTO
+    │   ├── bean/ , bean/tienda/  # Managed Beans (panel y tienda)
+    │   ├── dao/ , db/          # DAO JDBC, ConexionBD, JpaUtil
+    │   ├── filter/             # Encoding, SecurityHeaders, Auth
+    │   ├── model/ , servlet/ , util/
+    ├── main/resources/         # db.properties(.example), logback.xml, META-INF/persistence.xml
+    ├── main/webapp/            # tienda/, app/jsf/, jsf/, WEB-INF/{templates,views}, assets/
+    └── test/java/              # 56 pruebas JUnit
 ```
 
 ---
 
 ## Instalación y ejecución
 
-### 1. Base de datos
-
 ```bash
-mysql -u root -p < schema.sql
+mysql -u root -p < schema.sql                                   # 1. base de datos
+copy src\main\resources\db.properties.example src\main\resources\db.properties   # 2. y edita usuario/clave
+mvn clean package                                               # 3. pruebas + target/svir-jee.war
+deploy.bat                                                      # 4. copia el .war a Tomcat
 ```
 
-Esto crea la base `reposteria_jee` con las 11 tablas, datos semilla
-(4 productos, 5 ingredientes, 2 clientes, 12 líneas de receta) y deja la
-tabla `usuarios` vacía a propósito: el usuario **ADMIN** se crea solo, la
-primera vez que arranca la aplicación (ver más abajo).
+La aplicación queda en `http://localhost:8080/svir-jee/`. En el primer arranque (tabla `usuarios` vacía) se crea el
+usuario `admin@dulcemomento.com`; **cambia su contraseña al entrar**. Más detalle en
+[`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md).
 
-### 2. Configurar la conexión 
-
-```bash
-cp src/main/resources/db.properties.example src/main/resources/db.properties
-```
-
-Edita `db.properties` con tu usuario/password reales de MySQL. Este
-archivo está en `.gitignore` — nunca se sube al repositorio público.
-
-### 3. Compilar y empaquetar
-
-```bash
-mvn clean package
-```
-
-Genera `target/svir-jee.war`.
-
-### 4. Desplegar en Tomcat
-
-Copia el `.war` a `TOMCAT_HOME/webapps/` (o usa el botón "Run" de
-NetBeans/Eclipse si tienes el servidor configurado ahí) y arranca Tomcat:
-
-```bash
-TOMCAT_HOME/bin/startup.bat
-```
-
-La app queda en `http://localhost:8080/svir-jee/`.
-
-Al desplegar por primera vez (tabla `usuarios` vacía), la aplicación crea
-automáticamente:
-
-```
-Email:      admin@dulcemomento.com
-Contraseña: Admin123!
-```
-
-Cámbiala una vez que entres por primera vez (o crea otros usuarios desde
-**Usuarios** y desactiva este).
-
-### 5. Tienda web pública
-
-No requiere login: `http://localhost:8080/svir-jee/home`. Desde el panel
-interno hay un botón **"Tienda"** en la barra superior que la abre en una
-pestaña nueva (igual que en el SVIR original).
+Respaldo y restauración de la base: `scripts\backup-bd.bat` y `scripts\restore-bd.bat`.
+Javadoc: `mvn javadoc:javadoc` (se genera en `target/reports/apidocs`).
 
 ---
 
-## Simplificaciones respecto al SVIR original
+## Prototipos estáticos
 
-Para mantener el alcance manejable, esta versión **no** incluye (se
-puede agregar después con la misma arquitectura):
-
-- Recuperación de contraseña con pregunta de seguridad (ni para personal
-  ni para clientes) — el reseteo de clave de un cliente/usuario solo lo
-  puede hacer un ADMIN editándolo.
-- Subida de imágenes de producto (el catálogo usa un color + inicial
-  como placeholder en vez de foto).
-- Búsqueda de cliente por DNI/RUC en vivo dentro del POS (el cajero solo
-  registra el documento/razón social manualmente al elegir Boleta con
-  DNI o Factura).
-- WhatsApp deep-links y "contactar admin" en el flujo de recuperación.
-
----
-
-## Prototipos estáticos (rúbrica, capítulo 3)
-
-`prototipos/alternativa-1|2|3/` son mockups **estáticos** (HTML/CSS
-puro, sin backend), cada uno con las 5 pantallas mínimas exigidas
-(Login, Dashboard, Formulario, Tabla, Reportes) en un estilo visual
-distinto. La *Alternativa 1* es la que se llevó a producción.
+`prototipos/alternativa-1|2|3/` son mockups HTML/CSS (Login, Dashboard, Formulario, Tabla y Reportes) en tres estilos.
+La *Alternativa 1* es la que se llevó a producción.

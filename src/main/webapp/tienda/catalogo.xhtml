@@ -1,0 +1,61 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:a="jakarta.faces.passthrough"
+                template="/WEB-INF/templates/tienda-layout.xhtml">
+
+    <ui:define name="titulo">Catálogo</ui:define>
+
+    <ui:define name="content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <h3 class="mb-0">Nuestro catálogo</h3>
+
+            <!-- Buscador con Ajax: filtra el catálogo mientras se escribe, sin recargar la página -->
+            <h:form id="formBuscar" styleClass="d-flex" onsubmit="return false;">
+                <h:inputText id="filtro" value="#{catalogoBean.filtro}" maxlength="60" styleClass="form-control"
+                             a:placeholder="Buscar postres..." a:autocomplete="off">
+                    <f:ajax event="keyup" delay="300" execute="@this" render=":listaProductos"/>
+                </h:inputText>
+            </h:form>
+        </div>
+
+        <h:form id="listaProductos">
+            <div class="row g-4">
+                <ui:repeat value="#{catalogoBean.productos}" var="p">
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <div class="producto-card">
+                            <ui:fragment rendered="#{not empty p.imagenUrl}">
+                                <div class="img-wrap" style="background:none;">
+                                    <img src="#{request.contextPath}#{p.imagenUrl}" alt="#{p.nombre}"
+                                         style="width:100%;height:100%;object-fit:cover;"/>
+                                </div>
+                            </ui:fragment>
+                            <ui:fragment rendered="#{empty p.imagenUrl}">
+                                <div class="img-wrap">#{p.nombre.substring(0, 1)}</div>
+                            </ui:fragment>
+                            <div class="body">
+                                <h6 class="mb-1">#{p.nombre}</h6>
+                                <p class="text-muted small mb-2">#{p.descripcion}</p>
+                                <p class="fw-bold mb-2">S/ <h:outputText value="#{p.precio}"><f:convertNumber pattern="#,##0.00"/></h:outputText></p>
+                                <ui:fragment rendered="#{p.stock gt 0}">
+                                    <!-- Ajax: agrega al carrito, actualiza el contador y muestra el aviso -->
+                                    <h:commandLink action="#{carritoBean.agregar(p.id)}" styleClass="btn btn-amber btn-sm w-100">
+                                        <i class="bi bi-cart-plus"></i> Agregar
+                                        <f:ajax execute="@this" render=":carritoContador :mensajes"/>
+                                    </h:commandLink>
+                                </ui:fragment>
+                                <ui:fragment rendered="#{p.stock le 0}">
+                                    <span class="badge bg-secondary">Agotado</span>
+                                </ui:fragment>
+                            </div>
+                        </div>
+                    </div>
+                </ui:repeat>
+            </div>
+            <ui:fragment rendered="#{empty catalogoBean.productos}">
+                <p class="text-muted text-center py-5">No encontramos productos con ese nombre.</p>
+            </ui:fragment>
+        </h:form>
+    </ui:define>
+</ui:composition>

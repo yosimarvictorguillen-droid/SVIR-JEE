@@ -1,0 +1,162 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/tienda-layout.xhtml">
+
+    <!-- Parámetros de la URL: ?id=12 (número de pedido) o ?q=texto (búsqueda libre) -->
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewParam name="id" value="#{misPedidosBean.id}"/>
+            <f:viewParam name="q" value="#{misPedidosBean.q}"/>
+            <f:viewAction action="#{misPedidosBean.buscar}"/>
+        </f:metadata>
+    </ui:define>
+
+    <ui:define name="titulo">Mis pedidos</ui:define>
+
+    <ui:define name="content">
+        <h3 class="mb-4">Mis pedidos</h3>
+
+        <!-- Invitación a crear la cuenta tras comprar como invitado -->
+        <ui:fragment rendered="#{misPedidosBean.sugerirRegistro}">
+            <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span><strong>¡Gracias por tu compra!</strong> Crea tu cuenta con tu documento y verás todo tu historial
+                    de pedidos sin volver a escribir tus datos. Este pedido quedará vinculado a tu cuenta.</span>
+                <!-- Los datos viajan en atributos data-* (JSF los escapa), nunca dentro de código JavaScript -->
+                <button type="button" class="btn btn-sm btn-amber" onclick="abrirRegistro(this)"
+                        data-tipo="#{clienteSesionBean.invitadoReciente[0]}"
+                        data-documento="#{clienteSesionBean.invitadoReciente[1]}"
+                        data-nombre="#{clienteSesionBean.invitadoReciente[2]}"
+                        data-pedido="#{clienteSesionBean.invitadoReciente[3]}"
+                        data-total="#{clienteSesionBean.invitadoReciente[4]}">Crear mi cuenta</button>
+            </div>
+        </ui:fragment>
+
+        <!-- Búsqueda por GET: la URL se puede compartir y el botón Atrás funciona -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="get" action="#{request.contextPath}/tienda/mis-pedidos.xhtml" class="row g-2">
+                    <div class="col-12 col-md-6">
+                        <input type="text" class="form-control" name="q" required="required" maxlength="100"
+                               value="#{misPedidosBean.q}"
+                               placeholder="Número de pedido, tu nombre o tu teléfono"/>
+                    </div>
+                    <div class="col-auto"><button type="submit" class="btn btn-amber">Buscar</button></div>
+                </form>
+                <div class="form-text mt-2">Ejemplos: 12 (número de pedido), Juan Pérez (nombre) o 987654321 (teléfono del delivery).</div>
+            </div>
+        </div>
+
+        <ui:fragment rendered="#{not empty misPedidosBean.mensajeBusqueda}">
+            <div class="alert alert-warning">#{misPedidosBean.mensajeBusqueda}</div>
+        </ui:fragment>
+
+        <!-- Resultados de la búsqueda por nombre o teléfono -->
+        <ui:fragment rendered="#{not empty misPedidosBean.resultados}">
+            <h5 class="mb-3">Resultados de la búsqueda</h5>
+            <h:dataTable value="#{misPedidosBean.resultados}" var="r" styleClass="table bg-white mb-4">
+                <h:column><f:facet name="header">#</f:facet>##{r.id}</h:column>
+                <h:column><f:facet name="header">Nombre</f:facet>#{r.clienteNombre}</h:column>
+                <h:column>
+                    <f:facet name="header">Tipo de cliente</f:facet>
+                    <span class="badge #{r.tipoComprador eq 'Cliente' ? 'bg-info text-dark' : 'bg-warning text-dark'}">#{r.tipoComprador}</span>
+                </h:column>
+                <h:column><f:facet name="header">Canal</f:facet>#{r.tipoOrigen}</h:column>
+                <h:column><f:facet name="header">Estado</f:facet><span class="badge bg-secondary">#{r.estado}</span></h:column>
+                <h:column>
+                    <f:facet name="header">Total</f:facet>
+                    S/ <h:outputText value="#{r.total}"><f:convertNumber pattern="#,##0.00"/></h:outputText>
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Fecha</f:facet>
+                    <h:outputText value="#{r.createdAt}"><f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/></h:outputText>
+                </h:column>
+                <h:column>
+                    <h:link outcome="/tienda/mis-pedidos" value="Ver" styleClass="btn btn-sm btn-outline-secondary">
+                        <f:param name="id" value="#{r.id}"/>
+                    </h:link>
+                </h:column>
+            </h:dataTable>
+        </ui:fragment>
+
+        <!-- Detalle de un pedido -->
+        <ui:fragment rendered="#{not empty misPedidosBean.pedidoBuscado}">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5>Pedido ##{misPedidosBean.pedidoBuscado.id}</h5>
+                    <ui:fragment rendered="#{not empty misPedidosBean.pedidoBuscado.clienteNombre}">
+                        <p class="mb-1"><strong>A nombre de:</strong> #{misPedidosBean.pedidoBuscado.clienteNombre}
+                            <span class="badge #{misPedidosBean.pedidoBuscado.tipoComprador eq 'Cliente' ? 'bg-info text-dark' : 'bg-warning text-dark'}">#{misPedidosBean.pedidoBuscado.tipoComprador}</span></p>
+                    </ui:fragment>
+                    <p class="mb-1"><strong>Estado:</strong> <span class="badge bg-secondary">#{misPedidosBean.pedidoBuscado.estado}</span></p>
+                    <p class="mb-1"><strong>Total:</strong> S/
+                        <h:outputText value="#{misPedidosBean.pedidoBuscado.total}"><f:convertNumber pattern="#,##0.00"/></h:outputText></p>
+                    <p class="mb-3"><strong>Fecha:</strong>
+                        <h:outputText value="#{misPedidosBean.pedidoBuscado.createdAt}"><f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/></h:outputText></p>
+
+                    <ui:fragment rendered="#{misPedidosBean.cancelado}">
+                        <span class="badge bg-danger">Pedido cancelado</span>
+                    </ui:fragment>
+                    <ui:repeat value="#{misPedidosBean.pasos}" var="paso">
+                        <div class="timeline-step #{paso.hecho ? 'done' : ''}">
+                            <span class="dot"></span> #{paso.estado}
+                        </div>
+                    </ui:repeat>
+
+                    <h:dataTable value="#{misPedidosBean.pedidoBuscado.detalles}" var="d" styleClass="table table-sm mt-3">
+                        <h:column><f:facet name="header">Producto</f:facet>#{d.productoNombre}</h:column>
+                        <h:column><f:facet name="header">Cantidad</f:facet>#{d.cantidad}</h:column>
+                        <h:column>
+                            <f:facet name="header">Subtotal</f:facet>
+                            S/ <h:outputText value="#{d.subtotal}"><f:convertNumber pattern="#,##0.00"/></h:outputText>
+                        </h:column>
+                    </h:dataTable>
+                </div>
+            </div>
+        </ui:fragment>
+
+        <!-- jQuery + API REST: mientras el pedido siga en curso, consulta GET /api/pedidos/{id}/estado cada 20 segundos
+             y recarga la página cuando cambia el estado (sin que el cliente tenga que refrescar). -->
+        <ui:fragment rendered="#{not empty misPedidosBean.pedidoBuscado and misPedidosBean.enCurso}">
+            <p class="text-muted small"><i class="bi bi-arrow-repeat"></i> El estado se actualiza solo.</p>
+            <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+            <script>
+                //<![CDATA[
+                $(function () {
+                    var id = '#{misPedidosBean.pedidoBuscado.id}';
+                    var estadoActual = '#{misPedidosBean.pedidoBuscado.estado}';
+                    setInterval(function () {
+                        $.getJSON('#{request.contextPath}/api/pedidos/' + encodeURIComponent(id) + '/estado')
+                            .done(function (pedido) {
+                                if (pedido.estado !== estadoActual) {
+                                    window.location.reload();
+                                }
+                            });
+                    }, 20000);
+                });
+                //]]>
+            </script>
+        </ui:fragment>
+
+        <!-- Historial del cliente con sesión -->
+        <ui:fragment rendered="#{clienteSesionBean.logueado}">
+            <h5 class="mb-3">Historial</h5>
+            <h:dataTable value="#{misPedidosBean.historial}" var="p" styleClass="table bg-white">
+                <h:column><f:facet name="header">#</f:facet>##{p.id}</h:column>
+                <h:column>
+                    <f:facet name="header">Total</f:facet>
+                    S/ <h:outputText value="#{p.total}"><f:convertNumber pattern="#,##0.00"/></h:outputText>
+                </h:column>
+                <h:column><f:facet name="header">Estado</f:facet><span class="badge bg-secondary">#{p.estado}</span></h:column>
+                <h:column>
+                    <f:facet name="header">Fecha</f:facet>
+                    <h:outputText value="#{p.createdAt}"><f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/></h:outputText>
+                </h:column>
+            </h:dataTable>
+            <ui:fragment rendered="#{empty misPedidosBean.historial}">
+                <p class="text-center text-muted">Aún no tienes pedidos.</p>
+            </ui:fragment>
+        </ui:fragment>
+    </ui:define>
+</ui:composition>

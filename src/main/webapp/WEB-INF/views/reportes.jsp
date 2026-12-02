@@ -28,6 +28,7 @@
     </div>
     <div class="col-auto">
         <button type="submit" class="btn text-white" style="background-color:#d97706;">Filtrar</button>
+        <a class="btn btn-outline-success" href="<%= ctx %>/app/reportes?formato=excel&amp;desde=<%= desde %>&amp;hasta=<%= hasta %>">Exportar a Excel</a>
     </div>
 </form>
 

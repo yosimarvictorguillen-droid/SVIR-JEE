@@ -19,6 +19,16 @@
         <faces.version>4.1.17</faces.version>
         <weld.version>6.0.4.Final</weld.version>
         <junit.version>5.10.2</junit.version>
+        <mockito.version>5.14.2</mockito.version>
+        <hibernate.version>6.6.4.Final</hibernate.version>
+        <jboss-logging.version>3.6.1.Final</jboss-logging.version>
+        <jersey.version>3.1.10</jersey.version>
+        <guava.version>33.4.0-jre</guava.version>
+        <commons-lang3.version>3.17.0</commons-lang3.version>
+        <poi.version>5.3.0</poi.version>
+        <slf4j.version>2.0.16</slf4j.version>
+        <logback.version>1.5.12</logback.version>
+        <log4j.version>2.24.1</log4j.version>
     </properties>
 
     <dependencies>
@@ -74,11 +84,115 @@
             <version>${jbcrypt.version}</version>
         </dependency>
 
+        <!-- Librerias de apoyo a la codificacion -->
+        <!-- Google Guava: colecciones inmutables, Cache con expiracion (LimiteIntentos), Strings/Preconditions -->
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+            <version>${guava.version}</version>
+        </dependency>
+        <!-- Apache Commons Lang: StringUtils (normalizacion de documentos y nombres) -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-lang3</artifactId>
+            <version>${commons-lang3.version}</version>
+        </dependency>
+        <!-- Apache POI: exportacion de reportes a Excel (.xlsx) -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>${poi.version}</version>
+        </dependency>
+        <!-- POI escribe su log con Log4j2: se redirige a SLF4J/Logback -->
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-to-slf4j</artifactId>
+            <version>${log4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-api</artifactId>
+            <version>${log4j.version}</version>
+        </dependency>
+        <!-- Logback (SLF4J): registro de eventos y errores en consola y archivo -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>${slf4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <version>${logback.version}</version>
+        </dependency>
+
+        <!-- API REST (Jakarta REST 3.1): Jersey en Tomcat, JSON con Jackson. Rutas bajo /api/* (ver ApiApplication) -->
+        <dependency>
+            <groupId>org.glassfish.jersey.containers</groupId>
+            <artifactId>jersey-container-servlet</artifactId>
+            <version>${jersey.version}</version>
+            <exclusions>
+                <!-- Tomcat ya trae jakarta.annotation (annotations-api.jar) -->
+                <exclusion>
+                    <groupId>jakarta.annotation</groupId>
+                    <artifactId>jakarta.annotation-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jersey.inject</groupId>
+            <artifactId>jersey-hk2</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jersey.media</groupId>
+            <artifactId>jersey-media-json-jackson</artifactId>
+            <version>${jersey.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>jakarta.annotation</groupId>
+                    <artifactId>jakarta.annotation-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- JPA (Hibernate ORM): unidad de persistencia "svirPU" para la bitacora de auditoria.
+             El resto de modulos usa DAO con JDBC puro; los dos enfoques conviven con el mismo MySQL. -->
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-core</artifactId>
+            <version>${hibernate.version}</version>
+            <exclusions>
+                <!-- Weld ya trae jakarta.inject -->
+                <exclusion>
+                    <groupId>jakarta.inject</groupId>
+                    <artifactId>jakarta.inject-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- jboss-logging: Hibernate 6.6 trae la 3.5.0, pero Weld 6.0.4 necesita la 3.6.x (usa getMessageLogger con Lookup).
+             Sin esta versi
+ó
+n fijada, Tomcat falla al arrancar con NoSuchMethodError en org.jboss.weld.logging.VersionLogger. -->
+        <dependency>
+            <groupId>org.jboss.logging</groupId>
+            <artifactId>jboss-logging</artifactId>
+            <version>${jboss-logging.version}</version>
+        </dependency>
+
         <!-- Pruebas Unitarias de los DAO (JDBC) -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- Mockito: simula HttpServletRequest/Response en las pruebas del filtro de seguridad -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>${mockito.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -101,8 +215,30 @@
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>3.10.1</version>
+                <configuration>
+                    <!-- mvn javadoc:javadoc genera la documentacion tecnica en target/reports/apidocs -->
+                    <encoding>UTF-8</encoding>
+                    <charset>UTF-8</charset>
+                    <doclint>none</doclint>
+                    <windowtitle>SVIR-JEE - Documentacion tecnica</windowtitle>
+                    <doctitle>SVIR-JEE - Dulce Momento</doctitle>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.2.5</version>
+                <configuration>
+                    <!-- Mockito usa Byte Buddy, que a veces va detras de las versiones nuevas de Java (por ejemplo el JDK 26 de NetBeans).
+                         Con esta opcion las pruebas corren en cualquier JDK desde el 21; el proyecto compila siempre para Java 21. -->
+                    <argLine>-Dnet.bytebuddy.experimental=true -XX:+EnableDynamicAgentLoading</argLine>
+                    <systemPropertyVariables>
+                        <!-- Las pruebas de filtros y servlets no deben escribir eventos en la bitacora real -->
+                        <svir.auditoria.apagada>true</svir.auditoria.apagada>
+                    </systemPropertyVariables>
+                </configuration>
             </plugin>
         </plugins>
     </build>
