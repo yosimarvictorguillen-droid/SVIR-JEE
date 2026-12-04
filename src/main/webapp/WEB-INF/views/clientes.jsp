@@ -56,8 +56,8 @@
         <tr>
             <th>Nombre</th>
             <th>Documento</th>
-            <th>Telefono</th>
-            <th>Direccion</th>
+            <th>Teléfono</th>
+            <th>Dirección</th>
             <th>Estado</th>
             <th>Acciones</th>
         </tr>
@@ -69,7 +69,7 @@
         <tr>
             <td><%= c.getNombre() %>
                 <% if (c.isAntesInvitado()) { %>
-                <span class="badge bg-secondary" title="Compraba como invitado y se registro el <%= c.getFechaConversionInvitado().toLocalDate() %>">Antes invitado <%= c.getFechaConversionInvitado().toLocalDate() %></span>
+                <span class="badge bg-secondary" title="Compraba como invitado y se registró el <%= com.svir.jee.util.Textos.fecha(c.getFechaConversionInvitado()) %>">Antes invitado <%= com.svir.jee.util.Textos.fecha(c.getFechaConversionInvitado()) %></span>
                 <% } %>
             </td>
             <td><% if (c.getDni() != null) { %><span class="small text-muted"><%= c.getTipoDocumento() %></span> <%= c.getDni() %><% } else { %>-<% } %></td>

@@ -3,7 +3,7 @@
     String ctx = request.getContextPath();
     String error = (String) request.getAttribute("error");
     if (error == null && "1".equals(request.getParameter("expirado"))) {
-        error = "Tu sesion expiro o no has iniciado sesion. Ingresa de nuevo.";
+        error = "Tu sesión expiró o no has iniciado sesión. Ingresa de nuevo.";
     }
     String emailPrevio = (String) request.getAttribute("email");
     if (emailPrevio == null) emailPrevio = "";
@@ -24,12 +24,12 @@
         <div class="login-brand">
             <div class="login-logo"><img src="<%= ctx %>/assets/img/logo-mark-white.svg" alt="Dulce Momento" style="width:38px;height:38px;"></div>
             <h1>Dulce Momento</h1>
-            <p class="opacity-75 mb-0">Sistema integral para reposteria artesanal.</p>
+            <p class="opacity-75 mb-0">Sistema integral para repostería artesanal.</p>
 
             <ul class="login-pills">
                 <li><i class="bi bi-shop"></i> Punto de venta presencial</li>
                 <li><i class="bi bi-box-seam"></i> Control de stock en tiempo real</li>
-                <li><i class="bi bi-fire"></i> Gestion de produccion y recetas</li>
+                <li><i class="bi bi-fire"></i> Gestión de producción y recetas</li>
                 <li><i class="bi bi-bicycle"></i> Delivery y repartidores</li>
                 <li><i class="bi bi-bar-chart-line"></i> Dashboard y reportes</li>
             </ul>
@@ -40,7 +40,7 @@
         </div>
 
         <div class="login-form-side">
-            <span class="login-badge"><i class="bi bi-lock-fill"></i> Panel de gestion</span>
+            <span class="login-badge"><i class="bi bi-lock-fill"></i> Panel de gestión</span>
             <h2>Bienvenido</h2>
             <p class="text-muted mb-4">Ingresa tus credenciales para continuar.</p>
 
@@ -50,7 +50,7 @@
 
             <form method="post" action="<%= ctx %>/login" id="formLogin">
                 <div class="mb-3">
-                    <label class="form-label">Correo electronico</label>
+                    <label class="form-label">Correo electrónico</label>
                     <div class="input-icon-group">
                         <i class="bi bi-envelope"></i>
                         <input type="email" class="form-control" name="email" id="campoEmail"
@@ -58,7 +58,7 @@
                     </div>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">Contrasena</label>
+                    <label class="form-label">Contraseña</label>
                     <div class="input-icon-group">
                         <i class="bi bi-lock"></i>
                         <input type="password" class="form-control" name="password" id="campoPassword" required>
@@ -75,8 +75,8 @@
                 <button type="submit" class="btn btn-amber w-100 py-2">Ingresar</button>
 
                 <div class="text-center mt-3">
-                    <a href="#" class="small" onclick="event.preventDefault(); alert('Contacta a un administrador del sistema para restablecer tu contrasena.');">
-                        ¿Olvidaste tu contrasena?
+                    <a href="#" class="small" onclick="event.preventDefault(); alert('Contacta a un administrador del sistema para restablecer tu contraseña.');">
+                        ¿Olvidaste tu contraseña?
                     </a>
                 </div>
 

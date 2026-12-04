@@ -53,10 +53,10 @@
         <tr>
             <th>Documento</th>
             <th>Nombre</th>
-            <th>Telefono</th>
+            <th>Teléfono</th>
             <th>Pedidos</th>
             <th>Total comprado</th>
-            <th>Ultimo pedido</th>
+            <th>Último pedido</th>
             <th>Estado</th>
             <th>Se hizo cliente</th>
             <th></th>
@@ -70,7 +70,7 @@
             <td><%= i.getTelefono() != null ? i.getTelefono() : "-" %></td>
             <td><%= i.getTotalPedidos() %></td>
             <td>S/ <%= i.getTotalComprado() %></td>
-            <td><%= i.getUltimoPedido() != null ? i.getUltimoPedido() : "-" %></td>
+            <td><%= com.svir.jee.util.Textos.fechaHora(i.getUltimoPedido()) %></td>
             <td>
                 <% if (i.isConvertido()) { %>
                 <span class="badge bg-secondary">Convertido</span>
@@ -80,7 +80,7 @@
             </td>
             <td>
                 <% if (i.isConvertido()) { %>
-                <%= i.getFechaConversion() %><br>
+                <%= com.svir.jee.util.Textos.fechaHora(i.getFechaConversion()) %><br>
                 <span class="small text-muted">Cliente: <%= i.getClienteNombre() %>
                     <% if (i.getPedidosVinculados() != null) { %>(<%= i.getPedidosVinculados() %> pedido(s) vinculados)<% } %></span>
                 <% } else { %>-<% } %>

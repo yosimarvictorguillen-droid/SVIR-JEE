@@ -14,6 +14,7 @@ import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 import java.io.ByteArrayOutputStream;
@@ -59,6 +60,8 @@ public final class ExcelExportador {
         Sheet hoja = libro.createSheet("Ventas");
         Row titulo = hoja.createRow(0);
         celda(titulo, 0, "Ventas del " + desde + " al " + hasta, e.titulo);
+        // El título ocupa A1:G1 combinadas para que no ensanche la columna A al ajustar los anchos
+        hoja.addMergedRegion(new CellRangeAddress(0, 0, 0, 6));
 
         encabezado(hoja.createRow(2), e, "N° pedido", "Fecha", "Comprador", "Documento", "Origen", "Estado", "Total (S/)");
         int fila = 3;
@@ -75,9 +78,7 @@ public final class ExcelExportador {
         Row total = hoja.createRow(fila + 1);
         celda(total, 5, "Total de ventas", e.negrita);
         celda(total, 6, totalVentas, e.dineroNegrita);
-        for (int c = 0; c <= 6; c++) {
-            hoja.autoSizeColumn(c);
-        }
+        ajustarColumnas(hoja, 7);
     }
 
     private static void hojaStockProductos(Workbook libro, Estilos e, List<Producto> productos) {
@@ -90,9 +91,7 @@ public final class ExcelExportador {
             celda(r, 1, p.getStock(), e.entero);
             celda(r, 2, p.getStockMinimo(), e.entero);
         }
-        for (int c = 0; c <= 2; c++) {
-            hoja.autoSizeColumn(c);
-        }
+        ajustarColumnas(hoja, 3);
     }
 
     private static void hojaStockIngredientes(Workbook libro, Estilos e, List<Ingrediente> ingredientes) {
@@ -106,8 +105,15 @@ public final class ExcelExportador {
             celda(r, 2, i.getStock(), e.decimal);
             celda(r, 3, i.getStockMinimo(), e.decimal);
         }
-        for (int c = 0; c <= 3; c++) {
+        ajustarColumnas(hoja, 4);
+    }
+
+    /** Ajusta cada columna a su contenido y le deja un margen, porque el ajuste automático corta los textos largos. */
+    private static void ajustarColumnas(Sheet hoja, int cantidad) {
+        for (int c = 0; c < cantidad; c++) {
             hoja.autoSizeColumn(c);
+            // El ancho se mide en 1/256 de carácter; Excel admite hasta 255 caracteres
+            hoja.setColumnWidth(c, Math.min(hoja.getColumnWidth(c) + 3 * 256, 255 * 256));
         }
     }
 

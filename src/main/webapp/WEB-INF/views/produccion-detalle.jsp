@@ -3,21 +3,21 @@
 <%@ page import="com.svir.jee.model.ProduccionDetalle" %>
 <%@ page import="com.svir.jee.model.EstadoProduccion" %>
 <%
-    request.setAttribute("tituloPagina", "Produccion");
+    request.setAttribute("tituloPagina", "Producción");
     request.setAttribute("paginaActiva", "producciones");
     Produccion produccion = (Produccion) request.getAttribute("produccion");
 %>
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 
 <% if (produccion == null) { %>
-    <div class="alert alert-danger">Orden de produccion no encontrada.</div>
+    <div class="alert alert-danger">Orden de producción no encontrada.</div>
 <% } else {
     boolean puedeGestionar = produccion.getEstado() == EstadoProduccion.PENDIENTE
             || produccion.getEstado() == EstadoProduccion.EN_PROCESO;
 %>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h5 class="mb-0">Orden de produccion #<%= produccion.getId() %></h5>
+    <h5 class="mb-0">Orden de producción #<%= produccion.getId() %></h5>
     <a href="<%= ctx %>/app/producciones" class="btn btn-sm btn-outline-secondary">Volver</a>
 </div>
 
@@ -27,7 +27,7 @@
         <p class="mb-1"><strong>Pedido origen:</strong> <%= produccion.getPedidoId() != null ? "#" + produccion.getPedidoId() : "-" %></p>
         <p class="mb-1"><strong>Responsable:</strong> <%= produccion.getUsuarioNombre() %></p>
         <p class="mb-1"><strong>Estado:</strong> <span class="badge bg-secondary"><%= produccion.getEstado() %></span></p>
-        <p class="mb-0"><strong>Observacion:</strong> <%= produccion.getObservacion() %></p>
+        <p class="mb-0"><strong>Observación:</strong> <%= produccion.getObservacion() %></p>
     </div>
 </div>
 

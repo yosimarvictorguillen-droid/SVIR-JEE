@@ -49,7 +49,7 @@
 
 <div class="table-responsive">
     <table class="table table-hover align-middle bg-white">
-        <thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Telefono</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Teléfono</th><th>Estado</th><th>Acciones</th></tr></thead>
         <tbody>
         <%
             for (Usuario u : usuarios) {

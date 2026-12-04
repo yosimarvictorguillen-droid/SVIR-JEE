@@ -55,7 +55,7 @@
                             </select>
                         </div>
                         <div class="col-7">
-                            <label class="form-label">Numero</label>
+                            <label class="form-label">Número</label>
                             <input type="text" class="form-control" name="compradorDoc" id="compradorDoc" maxlength="12" required>
                         </div>
                         <div class="col-12">

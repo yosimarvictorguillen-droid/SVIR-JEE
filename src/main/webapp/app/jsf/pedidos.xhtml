@@ -182,10 +182,10 @@
                                             <p class="mb-1"><strong>Teléfono:</strong> #{pedidoBean.detalle.telefonoComprador}</p>
                                         </h:panelGroup>
                                         <p class="mb-1"><strong>Origen:</strong> #{pedidoBean.detalle.tipoOrigen}</p>
-                                        <p class="mb-0"><strong>Atendió:</strong> #{pedidoBean.detalle.usuarioNombre}</p>
+                                        <p class="mb-0"><strong>Atendió:</strong> #{empty pedidoBean.detalle.usuarioNombre ? '-' : pedidoBean.detalle.usuarioNombre}</p>
                                     </div>
                                     <div class="col-md-6">
-                                        <p class="mb-1"><strong>Estado:</strong>
+                                        <p class="mb-1"><strong>Estado:</strong>&#160;
                                             <h:outputText value="#{pedidoBean.detalle.estado}" styleClass="badge bg-secondary"/></p>
                                         <p class="mb-1"><strong>Total:</strong> S/ <h:outputText value="#{pedidoBean.detalle.total}"><f:convertNumber pattern="#,##0.00"/></h:outputText></p>
                                         <p class="mb-0"><strong>Observación:</strong> #{pedidoBean.detalle.observacion}</p>

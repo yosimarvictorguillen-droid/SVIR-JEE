@@ -39,12 +39,12 @@
                 </select>
             </div>
             <div class="mb-3">
-                <label class="form-label">Telefono</label>
+                <label class="form-label">Teléfono</label>
                 <input type="text" class="form-control" name="telefono"
                        value="<%= esEdicion && usuarioEditar.getTelefono() != null ? usuarioEditar.getTelefono() : "" %>">
             </div>
             <div class="mb-3">
-                <label class="form-label"><%= esEdicion ? "Nueva contrasena (opcional)" : "Contrasena" %></label>
+                <label class="form-label"><%= esEdicion ? "Nueva contraseña (opcional)" : "Contraseña" %></label>
                 <input type="password" class="form-control" name="password" <%= esEdicion ? "" : "required" %>>
             </div>
             <button type="submit" class="btn text-white" style="background-color:#d97706;">Guardar</button>

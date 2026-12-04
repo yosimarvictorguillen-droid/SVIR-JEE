@@ -11,7 +11,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -67,6 +71,31 @@ class VistasXhtmlTest {
                         "La plantilla " + ruta + " de " + RAIZ.relativize(pagina) + " no existe");
             }
         }
+    }
+
+    @Test
+    @DisplayName("ningun validador toma sus limites de la variable de fila de una tabla")
+    void limitesDeValidadorNoDependenDeLaFila() throws Exception {
+        // Los atributos de f:validate... se evaluan al crear la pagina, cuando la variable de fila aun no existe:
+        // maximum="#{fila.stock}" queda en 0 y rechaza cualquier cantidad.
+        Pattern variables = Pattern.compile("<(?:h:dataTable|ui:repeat)\\b[^>]*\\bvar=\"(\\w+)\"");
+        Pattern limites = Pattern.compile("<f:validate\\w+\\b[^>]*\\b(?:minimum|maximum)=\"#\\{(\\w+)[.\\[]");
+        List<String> errores = new ArrayList<>();
+        for (Path pagina : paginas()) {
+            String texto = Files.readString(pagina);
+            Set<String> filas = new HashSet<>();
+            Matcher v = variables.matcher(texto);
+            while (v.find()) {
+                filas.add(v.group(1));
+            }
+            Matcher l = limites.matcher(texto);
+            while (l.find()) {
+                if (filas.contains(l.group(1))) {
+                    errores.add(RAIZ.relativize(pagina) + " -> " + l.group());
+                }
+            }
+        }
+        assertTrue(errores.isEmpty(), "Validadores con limites por fila:\n" + String.join("\n", errores));
     }
 
     private static List<Path> paginas() throws IOException {

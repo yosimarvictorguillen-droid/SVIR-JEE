@@ -51,7 +51,7 @@
             <th>Nombre</th>
             <th>Unidad</th>
             <th>Stock</th>
-            <th>Stock minimo</th>
+            <th>Stock mínimo</th>
             <th>Estado</th>
             <th>Acciones</th>
         </tr>

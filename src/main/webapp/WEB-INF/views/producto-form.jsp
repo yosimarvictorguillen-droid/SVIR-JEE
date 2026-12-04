@@ -33,7 +33,7 @@
                        value="<%= esEdicion ? producto.getNombre() : "" %>">
             </div>
             <div class="mb-3">
-                <label class="form-label">Descripcion</label>
+                <label class="form-label">Descripción</label>
                 <textarea class="form-control" name="descripcion" rows="2"><%= esEdicion && producto.getDescripcion() != null ? producto.getDescripcion() : "" %></textarea>
             </div>
             <div class="row">
@@ -48,7 +48,7 @@
                            value="<%= esEdicion ? producto.getStock() : 0 %>">
                 </div>
                 <div class="col-md-4 mb-3">
-                    <label class="form-label">Stock minimo</label>
+                    <label class="form-label">Stock mínimo</label>
                     <input type="number" min="0" class="form-control" name="stockMinimo" required
                            value="<%= esEdicion ? producto.getStockMinimo() : 0 %>">
                 </div>

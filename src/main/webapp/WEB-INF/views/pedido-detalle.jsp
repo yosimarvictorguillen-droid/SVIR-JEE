@@ -26,14 +26,14 @@
             <% if (pedido.isAntesInvitado()) { %><span class="badge bg-secondary">Compro como invitado, hoy es cliente</span><% } %></p>
         <% } %>
         <% if (pedido.getTelefonoComprador() != null) { %>
-        <p class="mb-1"><strong>Telefono:</strong> <%= pedido.getTelefonoComprador() %></p>
+        <p class="mb-1"><strong>Teléfono:</strong> <%= pedido.getTelefonoComprador() %></p>
         <% } %>
         <p class="mb-1"><strong>Canal:</strong> <%= pedido.getTipoOrigen() %></p>
         <p class="mb-1"><strong>Estado:</strong> <span class="badge bg-secondary"><%= pedido.getEstado() %></span></p>
         <p class="mb-1"><strong>Atendido por:</strong> <%= pedido.getUsuarioNombre() != null ? pedido.getUsuarioNombre() : "-" %></p>
-        <p class="mb-1"><strong>Fecha:</strong> <%= pedido.getCreatedAt() %></p>
+        <p class="mb-1"><strong>Fecha:</strong> <%= com.svir.jee.util.Textos.fechaHora(pedido.getCreatedAt()) %></p>
         <% if (pedido.getObservacion() != null && !pedido.getObservacion().isBlank()) { %>
-        <p class="mb-0"><strong>Observacion:</strong> <%= pedido.getObservacion() %></p>
+        <p class="mb-0"><strong>Observación:</strong> <%= pedido.getObservacion() %></p>
         <% } %>
     </div>
 </div>
@@ -43,7 +43,7 @@
         <h6 class="mb-2">Comprobante</h6>
         <% if (pedido.isTieneComprobante()) { %>
         <p class="mb-1"><strong><%= pedido.getComprobanteNombre() %> <%= pedido.getComprobanteNumero() %></strong>
-            <span class="text-muted small">emitida el <%= pedido.getComprobanteFecha() %></span></p>
+            <span class="text-muted small">emitida el <%= com.svir.jee.util.Textos.fechaHora(pedido.getComprobanteFecha()) %></span></p>
         <% if (pedido.getComprobanteDocumento() != null) { %>
         <p class="mb-2"><%= "FACTURA".equals(pedido.getComprobanteTipo()) ? "RUC" : "DNI" %>: <%= pedido.getComprobanteDocumento() %></p>
         <% } %>
@@ -76,7 +76,7 @@
             function mostrarDocumento() {
                 var tipo = document.getElementById("tipoComprobante").value;
                 document.getElementById("campoDocumento").style.display = tipo === "BOLETA_SIMPLE" ? "none" : "block";
-                document.getElementById("etiquetaDocumento").textContent = tipo === "FACTURA" ? "RUC (11 digitos)" : "DNI (8 digitos)";
+                document.getElementById("etiquetaDocumento").textContent = tipo === "FACTURA" ? "RUC (11 dígitos)" : "DNI (8 dígitos)";
             }
         </script>
         <% } %>

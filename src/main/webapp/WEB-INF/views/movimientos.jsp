@@ -67,7 +67,7 @@
             <td><%= m.getStockNuevo() %></td>
             <td><%= m.getReferenciaTipo() %><%= m.getReferenciaId() != null ? " #" + m.getReferenciaId() : "" %></td>
             <td><%= m.getUsuarioNombre() != null ? m.getUsuarioNombre() : "-" %></td>
-            <td><%= m.getCreatedAt() %></td>
+            <td><%= com.svir.jee.util.Textos.fechaHora(m.getCreatedAt()) %></td>
         </tr>
         <%
                 }
@@ -100,7 +100,7 @@
             <td><%= m.getStockNuevo() %></td>
             <td><%= m.getReferenciaTipo() %><%= m.getReferenciaId() != null ? " #" + m.getReferenciaId() : "" %></td>
             <td><%= m.getUsuarioNombre() != null ? m.getUsuarioNombre() : "-" %></td>
-            <td><%= m.getCreatedAt() %></td>
+            <td><%= com.svir.jee.util.Textos.fechaHora(m.getCreatedAt()) %></td>
         </tr>
         <%
                 }

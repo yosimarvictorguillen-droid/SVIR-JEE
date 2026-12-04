@@ -2,7 +2,7 @@
 <%@ page import="com.svir.jee.model.Producto" %>
 <%@ page import="java.util.List" %>
 <%
-    request.setAttribute("tituloPagina", "Produccion");
+    request.setAttribute("tituloPagina", "Producción");
     request.setAttribute("paginaActiva", "producciones");
     List<Producto> productos = (List<Producto>) request.getAttribute("productos");
 %>

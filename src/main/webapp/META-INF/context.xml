@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Context>
+    <!-- La cookie de sesion no viaja en peticiones POST iniciadas desde otros sitios (mitiga CSRF) -->
+    <CookieProcessor sameSiteCookies="lax"/>
+
     <!-- Expone el BeanManager de Weld por JNDI (necesario para CDI en Tomcat). -->
     <Resource name="BeanManager"
               auth="Container"

@@ -81,7 +81,7 @@ public class MisPedidosBean {
         }
         if (limpio.length() < MIN_CARACTERES_NOMBRE) {
             mensajeBusqueda = "Escribe al menos " + MIN_CARACTERES_NOMBRE
-                    + " letras de tu nombre, tu telefono o el numero de pedido.";
+                    + " letras de tu nombre, tu teléfono o el número de pedido.";
             return;
         }
         resultados = DAO.buscarPorTexto(limpio);

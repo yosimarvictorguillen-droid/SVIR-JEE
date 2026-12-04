@@ -92,7 +92,7 @@
                     <p class="mb-1"><strong>Estado:</strong> <span class="badge bg-secondary">#{misPedidosBean.pedidoBuscado.estado}</span></p>
                     <p class="mb-1"><strong>Total:</strong> S/
                         <h:outputText value="#{misPedidosBean.pedidoBuscado.total}"><f:convertNumber pattern="#,##0.00"/></h:outputText></p>
-                    <p class="mb-3"><strong>Fecha:</strong>
+                    <p class="mb-3"><strong>Fecha:</strong>&#160;
                         <h:outputText value="#{misPedidosBean.pedidoBuscado.createdAt}"><f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/></h:outputText></p>
 
                     <ui:fragment rendered="#{misPedidosBean.cancelado}">

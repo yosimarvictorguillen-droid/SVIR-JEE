@@ -4,8 +4,14 @@ import com.google.common.base.Splitter;
 import com.google.common.base.Strings;
 import org.apache.commons.lang3.StringUtils;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
 /** Utilidades para texto libre que escribe el usuario (usa Guava y Apache Commons Lang). */
 public final class Textos {
+
+    private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private Textos() {
     }
@@ -43,6 +49,16 @@ public final class Textos {
             set.add(p);
         }
         return set;
+    }
+
+    /** Fecha y hora para las pantallas, como en el panel JSF: "02/12/2026 14:58". "-" si no hay fecha. */
+    public static String fechaHora(LocalDateTime fecha) {
+        return fecha == null ? "-" : FECHA_HORA.format(fecha);
+    }
+
+    /** Solo la fecha: "02/12/2026". "-" si no hay fecha. */
+    public static String fecha(LocalDateTime fecha) {
+        return fecha == null ? "-" : FECHA.format(fecha);
     }
 
     /** Escapa HTML para imprimir en una pagina texto que NO paso por {@link #limpiar} (por ejemplo parametros de la URL). */

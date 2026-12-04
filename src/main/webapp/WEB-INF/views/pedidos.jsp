@@ -31,8 +31,8 @@
     int porPagina = request.getAttribute("porPagina") != null ? (Integer) request.getAttribute("porPagina") : Math.max(1, totalPedidos);
     String queryFiltros = request.getAttribute("queryFiltros") != null ? (String) request.getAttribute("queryFiltros") : "";
     String[][] estados = {
-        {"", "Todos"}, {"ACTIVOS", "Activos (sin cancelados)"}, {"ABIERTOS", "Pendientes / en preparacion"},
-        {"PENDIENTE", "Pendiente"}, {"PARCIAL", "Parcial"}, {"PREPARACION", "En preparacion"},
+        {"", "Todos"}, {"ACTIVOS", "Activos (sin cancelados)"}, {"ABIERTOS", "Pendientes / en preparación"},
+        {"PENDIENTE", "Pendiente"}, {"PARCIAL", "Parcial"}, {"PREPARACION", "En preparación"},
         {"LISTO", "Listo"}, {"EN_CAMINO", "En camino"}, {"ENTREGADO", "Entregado"}, {"CANCELADO", "Cancelado"}
     };
     String[][] canales = {
@@ -45,7 +45,7 @@
         <div class="col-md-4">
             <label class="form-label small mb-1">Buscar</label>
             <input type="text" class="form-control form-control-sm" name="q" maxlength="100" value="<%= f.getTexto() %>"
-                   placeholder="N° de pedido, nombre, documento, telefono o comprobante">
+                   placeholder="N° de pedido, nombre, documento, teléfono o comprobante">
         </div>
         <div class="col-md-2">
             <label class="form-label small mb-1">Estado</label>
@@ -96,7 +96,7 @@
         <tr>
             <th>#</th>
             <th>Cliente</th>
-            <th>Tipo de cliente</th><th>Documento / Telefono</th>
+            <th>Tipo de cliente</th><th>Documento / Teléfono</th>
             <th>Canal</th>
             <th>Total</th>
             <th>Estado</th>
@@ -121,7 +121,7 @@
             <td>S/ <%= p.getTotal() %></td>
             <td><span class="badge bg-secondary badge-estado"><%= p.getEstado() %></span></td>
             <td><%= p.isTieneComprobante() ? p.getComprobanteNumero() : "-" %></td>
-            <td><%= p.getCreatedAt() %></td>
+            <td><%= com.svir.jee.util.Textos.fechaHora(p.getCreatedAt()) %></td>
             <td class="table-actions">
                 <a href="<%= ctx %>/app/pedidos?action=ver&id=<%= p.getId() %>" class="btn btn-sm btn-outline-secondary">
                     <i class="bi bi-eye"></i>

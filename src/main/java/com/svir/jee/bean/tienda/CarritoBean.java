@@ -63,7 +63,7 @@ public class CarritoBean implements Serializable {
         try {
             Producto p = DAO_PRODUCTO.buscarPorId(productoId).orElse(null);
             if (p == null || !p.isActivo()) {
-                Mensajes.error("Ese producto ya no esta disponible.");
+                Mensajes.error("Ese producto ya no está disponible.");
                 return;
             }
             int actual = items.getOrDefault(productoId, 0);
@@ -73,7 +73,7 @@ public class CarritoBean implements Serializable {
             }
             items.put(productoId, actual + 1);
             invalidar();
-            Mensajes.info(p.getNombre() + " se agrego al carrito.");
+            Mensajes.info(p.getNombre() + " se agregó al carrito.");
         } catch (SQLException e) {
             LOG.error("No se pudo agregar el producto {} al carrito", productoId, e);
             Mensajes.error("No se pudo agregar el producto. Intenta de nuevo.");

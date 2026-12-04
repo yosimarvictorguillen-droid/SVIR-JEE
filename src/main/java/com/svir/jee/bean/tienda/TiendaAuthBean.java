@@ -79,7 +79,7 @@ public class TiendaAuthBean {
                     || !encontrado.get().isActivo()) {
                 Auditor.registrar(documento, Auditor.LOGIN_FALLIDO, "Tienda");
                 LimiteIntentos.fallo(clave);
-                error(FORM_LOGIN, "Documento o contrasena incorrectos.");
+                error(FORM_LOGIN, "Documento o contraseña incorrectos.");
                 return;
             }
             LimiteIntentos.limpiar(clave);
@@ -110,13 +110,13 @@ public class TiendaAuthBean {
             return;
         }
         if (regPassword == null || regPassword.length() < 6) {
-            error(FORM_REGISTRO, "La contrasena debe tener al menos 6 caracteres.");
+            error(FORM_REGISTRO, "La contraseña debe tener al menos 6 caracteres.");
             return;
         }
 
         try {
             if (DAO_CLIENTE.existeDni(documento)) {
-                error(FORM_REGISTRO, "Ya existe una cuenta con ese documento. Intenta iniciar sesion.");
+                error(FORM_REGISTRO, "Ya existe una cuenta con ese documento. Intenta iniciar sesión.");
                 return;
             }
 
@@ -128,7 +128,7 @@ public class TiendaAuthBean {
                 if (pedidosPrevios > 0) {
                     String clave = "registro:" + documento;
                     if (LimiteIntentos.bloqueado(clave)) {
-                        error(FORM_REGISTRO, "Demasiados intentos. Espera unos minutos o comunicate con la tienda.");
+                        error(FORM_REGISTRO, "Demasiados intentos. Espera unos minutos o comunícate con la tienda.");
                         return;
                     }
                     Integer pedidoRef = parsearEntero(regPedidoRef);
@@ -137,7 +137,7 @@ public class TiendaAuthBean {
                             || !DAO_INVITADO.verificarPedido(invitado.get().getId(), pedidoRef, totalRef)) {
                         LimiteIntentos.fallo(clave);
                         error(FORM_REGISTRO, "Ya compraste como invitado con este documento (" + pedidosPrevios
-                                + " pedido(s)). Para vincularlos a tu cuenta escribe el numero y el total de uno de "
+                                + " pedido(s)). Para vincularlos a tu cuenta escribe el número y el total de uno de "
                                 + "tus pedidos, tal como figuran en tu comprobante.");
                         return;
                     }
