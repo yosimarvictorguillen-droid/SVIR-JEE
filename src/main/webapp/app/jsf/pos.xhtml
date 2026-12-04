@@ -95,39 +95,54 @@
                                     <f:selectItem itemValue="BOLETA_SIMPLE" itemLabel="Boleta simple"/>
                                     <f:selectItem itemValue="BOLETA_DNI" itemLabel="Boleta con DNI"/>
                                     <f:selectItem itemValue="FACTURA" itemLabel="Factura con RUC"/>
+                                    <f:ajax execute="@this clienteId compradorTipoDoc compradorDoc"
+                                            listener="#{posBean.completarDocumento}" render="documentoPanel"/>
                                 </h:selectOneMenu>
                             </div>
-                            <div class="mb-2">
-                                <h:inputText id="documento" value="#{posBean.documento}" maxlength="11"
-                                             styleClass="form-control form-control-sm" a:placeholder="DNI (boleta con DNI) o RUC (factura)"/>
-                                <h:message for="documento" styleClass="text-danger small d-block"/>
-                            </div>
+                            <!-- El numero del comprobante solo se pide para boleta con DNI o factura -->
+                            <h:panelGroup id="documentoPanel" layout="block">
+                                <h:panelGroup rendered="#{posBean.pideDocumento}" layout="block" styleClass="mb-2">
+                                    <h:inputText id="documento" value="#{posBean.documento}" maxlength="11"
+                                                 styleClass="form-control form-control-sm" a:placeholder="DNI (boleta con DNI) o RUC (factura)"/>
+                                    <h:message for="documento" styleClass="text-danger small d-block"/>
+                                </h:panelGroup>
+                            </h:panelGroup>
                             <div class="mb-2">
                                 <h:outputLabel for="clienteId" value="Comprador" styleClass="form-label small"/>
                                 <h:selectOneMenu id="clienteId" value="#{posBean.clienteId}" styleClass="form-select form-select-sm">
                                     <f:selectItem itemLabel="Invitado (no registrado)" itemValue="" noSelectionOption="true"/>
                                     <f:selectItems value="#{posBean.clientes}" var="c" itemValue="#{c.id}" itemLabel="#{c.nombre}"/>
+                                    <f:ajax execute="@this comprobante compradorTipoDoc compradorDoc"
+                                            listener="#{posBean.completarDocumento}" render="documentoPanel invitadoPanel"/>
                                 </h:selectOneMenu>
                             </div>
-                            <div class="row g-2 mb-2">
-                                <div class="col-5">
-                                    <h:selectOneMenu id="compradorTipoDoc" value="#{posBean.compradorTipoDoc}" styleClass="form-select form-select-sm">
-                                        <f:selectItem itemValue="DNI" itemLabel="DNI"/>
-                                        <f:selectItem itemValue="CE" itemLabel="Carné ext."/>
-                                        <f:selectItem itemValue="PASAPORTE" itemLabel="Pasaporte"/>
-                                    </h:selectOneMenu>
-                                </div>
-                                <div class="col-7">
-                                    <h:inputText id="compradorDoc" value="#{posBean.compradorDoc}" maxlength="12"
-                                                 styleClass="form-control form-control-sm" a:placeholder="Documento (si no es cliente)"/>
-                                </div>
-                                <div class="col-12"><h:message for="compradorDoc" styleClass="text-danger small d-block"/></div>
-                            </div>
-                            <div class="mb-3">
-                                <h:inputText id="nombreComprador" value="#{posBean.nombreComprador}" maxlength="150"
-                                             styleClass="form-control form-control-sm #{component.valid ? '' : 'is-invalid'}" a:placeholder="Nombre del invitado (obligatorio si no es cliente)"/>
-                                <h:message for="nombreComprador" styleClass="invalid-feedback d-block"/>
-                            </div>
+                            <!-- Datos del invitado: se ocultan al elegir un cliente registrado -->
+                            <h:panelGroup id="invitadoPanel" layout="block" styleClass="mb-3">
+                                <h:panelGroup rendered="#{posBean.invitado}" layout="block">
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-5">
+                                            <h:selectOneMenu id="compradorTipoDoc" value="#{posBean.compradorTipoDoc}" styleClass="form-select form-select-sm">
+                                                <f:selectItem itemValue="DNI" itemLabel="DNI"/>
+                                                <f:selectItem itemValue="CE" itemLabel="Carné ext."/>
+                                                <f:selectItem itemValue="PASAPORTE" itemLabel="Pasaporte"/>
+                                                <f:ajax execute="@this compradorDoc comprobante"
+                                                        listener="#{posBean.copiarDocumentoInvitado}" render="documentoPanel"/>
+                                            </h:selectOneMenu>
+                                        </div>
+                                        <div class="col-7">
+                                            <h:inputText id="compradorDoc" value="#{posBean.compradorDoc}" maxlength="12"
+                                                         styleClass="form-control form-control-sm" a:placeholder="Documento del invitado">
+                                                <f:ajax event="change" execute="@this compradorTipoDoc comprobante"
+                                                        listener="#{posBean.copiarDocumentoInvitado}" render="documentoPanel"/>
+                                            </h:inputText>
+                                        </div>
+                                        <div class="col-12"><h:message for="compradorDoc" styleClass="text-danger small d-block"/></div>
+                                    </div>
+                                    <h:inputText id="nombreComprador" value="#{posBean.nombreComprador}" maxlength="150"
+                                                 styleClass="form-control form-control-sm #{component.valid ? '' : 'is-invalid'}" a:placeholder="Nombre del invitado"/>
+                                    <h:message for="nombreComprador" styleClass="invalid-feedback d-block"/>
+                                </h:panelGroup>
+                            </h:panelGroup>
 
                             <h:commandButton value="Cobrar" action="#{posBean.cobrar}" styleClass="btn btn-amber w-100 mb-2"/>
                             <h:commandButton value="Vaciar carrito" action="#{posBean.vaciar}" styleClass="btn btn-outline-secondary w-100 btn-sm"/>
@@ -138,7 +153,16 @@
         </h:form>
 
         <!-- Modal: ticket de venta -->
-        <h:panelGroup rendered="#{posBean.mostrandoTicket}" layout="block">
+        <h:panelGroup rendered="#{posBean.mostrandoTicket}" layout="block" styleClass="ticket-impresion">
+            <!-- Al imprimir sale solo el comprobante: se oculta el resto de la pantalla -->
+            <style>
+                @media print {
+                    .navbar, main > :not(.ticket-impresion), .modal-backdrop, .modal-footer { display: none !important; }
+                    .ticket-impresion .modal { position: static; overflow: visible; }
+                    .ticket-impresion .modal-dialog { min-height: 0; margin: 0 auto; }
+                    .ticket-impresion .modal-content { border: 0; box-shadow: none; }
+                }
+            </style>
             <div class="modal-backdrop fade show"></div>
             <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
                 <div class="modal-dialog modal-dialog-centered modal-sm">
