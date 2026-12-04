@@ -49,21 +49,5 @@ public class RepartidorBean implements Serializable {
         return Arrays.stream(obs.split("\\|")).map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toList());
     }
 
-    public void marcarEnCamino(Pedido pedido) {
-        cambiar(pedido, EstadoPedido.EN_CAMINO, "en camino");
-    }
-
-    public void marcarEntregado(Pedido pedido) {
-        cambiar(pedido, EstadoPedido.ENTREGADO, "entregado");
-    }
-
-    private void cambiar(Pedido pedido, EstadoPedido estado, String texto) {
-        try {
-            DAO.cambiarEstado(pedido.getId(), estado);
-            Mensajes.info("Pedido #" + pedido.getId() + " marcado como " + texto + ".");
-            delivery = null;
-        } catch (SQLException e) {
-            Mensajes.error("No se pudo actualizar el pedido.");
-        }
-    }
+    // El cambio de estado (en camino / entregado) lo hace la pagina con jQuery PUT a /api/pedidos/{id}/estado.
 }
