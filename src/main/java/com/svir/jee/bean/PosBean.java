@@ -3,6 +3,7 @@ package com.svir.jee.bean;
 import com.svir.jee.dao.ClienteDAO;
 import com.svir.jee.dao.PedidoDAO;
 import com.svir.jee.dao.ProductoDAO;
+import com.svir.jee.facade.VentaFacade;
 import com.svir.jee.model.Cliente;
 import com.svir.jee.model.DetallePedido;
 import com.svir.jee.model.Pedido;
@@ -34,7 +35,7 @@ import java.util.stream.Collectors;
 public class PosBean implements Serializable {
 
     private static final long serialVersionUID = 1L;
-    private static final PedidoDAO DAO_PEDIDO = new PedidoDAO();
+    private static final VentaFacade VENTAS = new VentaFacade();
     private static final ProductoDAO DAO_PRODUCTO = new ProductoDAO();
     private static final ClienteDAO DAO_CLIENTE = new ClienteDAO();
 
@@ -129,6 +130,43 @@ public class PosBean implements Serializable {
         return carrito.stream().map(Item::getSubtotal).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
+    // ---- comprobante y comprador ----
+
+    /** Ajax: al cambiar el comprobante o el comprador, propone el numero que saldra impreso. */
+    public void completarDocumento() {
+        documento = documentoSugerido();
+    }
+
+    /** Ajax: el DNI del invitado se copia a la boleta con DNI, para no escribirlo dos veces. */
+    public void copiarDocumentoInvitado() {
+        if ("BOLETA_DNI".equals(tipoComprobante)) {
+            documento = documentoSugerido();
+        }
+    }
+
+    private String documentoSugerido() {
+        if ("BOLETA_SIMPLE".equals(tipoComprobante)) {
+            return null;
+        }
+        boolean factura = "FACTURA".equals(tipoComprobante);
+        if (clienteId == null) {
+            return !factura && "DNI".equals(compradorTipoDoc) ? compradorDoc : null;
+        }
+        return getClientes().stream()
+                .filter(c -> clienteId.equals(c.getId()))
+                .findFirst()
+                .map(c -> factura ? c.getRuc() : "DNI".equals(c.getTipoDocumento()) ? c.getDni() : null)
+                .orElse(null);
+    }
+
+    public boolean isInvitado() {
+        return clienteId == null;
+    }
+
+    public boolean isPideDocumento() {
+        return !"BOLETA_SIMPLE".equals(tipoComprobante);
+    }
+
     // ---- cobro y ticket ----
 
     public void cobrar() {
@@ -162,31 +200,11 @@ public class PosBean implements Serializable {
             return;
         }
 
-        // Sin cliente elegido: el comprador es un invitado identificado por su documento (unico).
-        if (clienteId == null) {
-            try {
-                Compradores.Comprador comprador = Compradores.resolver(compradorTipoDoc, compradorDoc, nombreComprador, null, true);
-                pedido.setClienteId(comprador.clienteId);
-                pedido.setInvitadoId(comprador.invitadoId);
-                if (comprador.clienteId == null) {
-                    pedido.setNombreInvitado(comprador.nombre);
-                }
-            } catch (Compradores.ValidacionException e) {
-                String campo = e.getMessage().contains("nombre") ? "nombreComprador" : "compradorDoc";
-                FacesContext.getCurrentInstance().addMessage("formPos:" + campo,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, e.getMessage(), null));
-                return;
-            } catch (SQLException e) {
-                Mensajes.error("No se pudo registrar al comprador: " + e.getMessage());
-                return;
-            }
-        }
-
+        // La fachada identifica al comprador, registra el pedido y emite el comprobante
         try {
             Usuario usuario = (Usuario) FacesContext.getCurrentInstance().getExternalContext().getSessionMap().get("usuario");
-            Pedido creado = DAO_PEDIDO.crear(pedido, usuario.getId());
-            DAO_PEDIDO.emitirComprobante(creado.getId(), tipoComprobante, Textos.limpiar(documento, 20));
-            ticket = DAO_PEDIDO.buscarPorId(creado.getId()).orElse(creado);
+            ticket = VENTAS.registrarVenta(pedido, compradorTipoDoc, compradorDoc, nombreComprador,
+                    tipoComprobante, Textos.limpiar(documento, 20), usuario.getId());
             mostrandoTicket = true;
             carrito.clear();
             documento = null;
@@ -196,6 +214,10 @@ public class PosBean implements Serializable {
             compradorTipoDoc = "DNI";
             tipoComprobante = "BOLETA_SIMPLE";
             productos = null;
+        } catch (Compradores.ValidacionException e) {
+            String campo = e.getMessage().contains("nombre") ? "nombreComprador" : "compradorDoc";
+            FacesContext.getCurrentInstance().addMessage("formPos:" + campo,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, e.getMessage(), null));
         } catch (SQLException e) {
             Mensajes.error("No se pudo procesar la venta: " + e.getMessage());
         }
