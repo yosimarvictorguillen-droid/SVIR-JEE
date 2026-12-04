@@ -25,7 +25,7 @@
             <div class="mb-3">
                 <label class="form-label">Tipo de movimiento</label>
                 <select class="form-select" name="tipo" required>
-                    <option value="ENTRADA">Entrada (compra / reposicion)</option>
+                    <option value="ENTRADA">Entrada (compra / reposición)</option>
                     <option value="SALIDA">Salida (merma / uso manual)</option>
                     <option value="AJUSTE">Ajuste (fijar stock exacto)</option>
                 </select>

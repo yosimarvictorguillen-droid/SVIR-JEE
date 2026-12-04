@@ -33,11 +33,13 @@
                         <h:inputText id="cantidad" value="#{carritoBean.items[linea.productoId]}"
                                      required="true" requiredMessage="Indica la cantidad."
                                      converterMessage="La cantidad debe ser un número entero."
-                                     validatorMessage="La cantidad debe estar entre 0 y el stock disponible."
+                                     validatorMessage="La cantidad no puede ser negativa."
                                      a:type="number" a:min="0" a:max="#{linea.stock}"
                                      styleClass="form-control form-control-sm" style="width:90px;">
                             <f:converter converterId="jakarta.faces.Integer"/>
-                            <f:validateLongRange minimum="0" maximum="#{linea.stock}"/>
+                            <!-- El tope por stock no va aquí: en una tabla, un validador no ve la fila al crearse
+                                 (el máximo quedaba en 0). Lo aplica carritoBean.normalizar con un aviso. -->
+                            <f:validateLongRange minimum="0"/>
                             <f:ajax event="change" listener="#{carritoBean.normalizar}"
                                     render="@form :carritoContador :mensajes"/>
                         </h:inputText>

@@ -33,7 +33,7 @@
                            value="<%= esEdicion ? ingrediente.getStock() : "0" %>">
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">Stock minimo</label>
+                    <label class="form-label">Stock mínimo</label>
                     <input type="number" step="0.01" min="0" class="form-control" name="stockMinimo" required
                            value="<%= esEdicion ? ingrediente.getStockMinimo() : "0" %>">
                 </div>

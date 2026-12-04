@@ -10,7 +10,7 @@
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h5 class="mb-0">Catalogo de productos</h5>
+    <h5 class="mb-0">Catálogo de productos</h5>
     <a href="<%= ctx %>/app/productos?action=nuevo" class="btn btn-sm text-white" style="background-color:#d97706;">
         <i class="bi bi-plus-lg"></i> Nuevo producto
     </a>
@@ -52,7 +52,7 @@
             <th>Nombre</th>
             <th>Precio</th>
             <th>Stock</th>
-            <th>Stock minimo</th>
+            <th>Stock mínimo</th>
             <th>Estado</th>
             <th>Acciones</th>
         </tr>

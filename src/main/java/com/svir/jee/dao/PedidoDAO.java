@@ -172,10 +172,10 @@ public class PedidoDAO {
             return null;
         }
         if ("BOLETA_DNI".equals(tipo)) {
-            return doc.matches("\\d{8}") ? null : "Para boleta con DNI escribe un DNI de 8 digitos.";
+            return doc.matches("\\d{8}") ? null : "Para boleta con DNI escribe un DNI de 8 dígitos.";
         }
         if ("FACTURA".equals(tipo)) {
-            return doc.matches("\\d{11}") ? null : "Para factura escribe un RUC de 11 digitos.";
+            return doc.matches("\\d{11}") ? null : "Para factura escribe un RUC de 11 dígitos.";
         }
         return "Elige el tipo de comprobante.";
     }

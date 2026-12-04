@@ -38,7 +38,7 @@
 <div class="table-responsive mb-5">
     <table class="table table-hover bg-white">
         <thead>
-        <tr><th>#</th><th>Cliente</th><th>Tipo de cliente</th><th>Documento / Telefono</th><th>Canal</th><th>Total</th><th>Estado</th><th>Fecha</th></tr>
+        <tr><th>#</th><th>Cliente</th><th>Tipo de cliente</th><th>Documento / Teléfono</th><th>Canal</th><th>Total</th><th>Estado</th><th>Fecha</th></tr>
         </thead>
         <tbody>
         <%
@@ -53,7 +53,7 @@
             <td><%= p.getTipoOrigen() %></td>
             <td>S/ <%= p.getTotal() %></td>
             <td><span class="badge bg-secondary"><%= p.getEstado() %></span></td>
-            <td><%= p.getCreatedAt() %></td>
+            <td><%= com.svir.jee.util.Textos.fechaHora(p.getCreatedAt()) %></td>
         </tr>
         <%
                 }
@@ -71,7 +71,7 @@
     <div class="col-md-6">
         <h5 class="mb-3">Productos con stock bajo</h5>
         <table class="table table-sm bg-white">
-            <thead><tr><th>Producto</th><th>Stock</th><th>Minimo</th></tr></thead>
+            <thead><tr><th>Producto</th><th>Stock</th><th>Mínimo</th></tr></thead>
             <tbody>
             <%
                 if (productosStockBajo != null) {
@@ -92,7 +92,7 @@
     <div class="col-md-6">
         <h5 class="mb-3">Ingredientes con stock bajo</h5>
         <table class="table table-sm bg-white">
-            <thead><tr><th>Ingrediente</th><th>Stock</th><th>Minimo</th></tr></thead>
+            <thead><tr><th>Ingrediente</th><th>Stock</th><th>Mínimo</th></tr></thead>
             <tbody>
             <%
                 if (ingredientesStockBajo != null) {

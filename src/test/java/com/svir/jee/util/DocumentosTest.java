@@ -68,7 +68,7 @@ class DocumentosTest {
     @Test
     void etiquetas() {
         assertEquals("DNI", Documentos.etiqueta("DNI"));
-        assertEquals("Carne de extranjeria", Documentos.etiqueta("CE"));
+        assertEquals("Carné de extranjería", Documentos.etiqueta("CE"));
         assertEquals("Pasaporte", Documentos.etiqueta("PASAPORTE"));
     }
 }

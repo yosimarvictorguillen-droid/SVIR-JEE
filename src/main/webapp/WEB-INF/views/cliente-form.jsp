@@ -31,12 +31,12 @@
                     <label class="form-label">Tipo de documento</label>
                     <select class="form-select" name="tipoDocumento">
                         <option value="DNI" <%= Filtros.sel(tipoDoc, "DNI") %>>DNI</option>
-                        <option value="CE" <%= Filtros.sel(tipoDoc, "CE") %>>Carne de extranjeria</option>
+                        <option value="CE" <%= Filtros.sel(tipoDoc, "CE") %>>Carné de extranjería</option>
                         <option value="PASAPORTE" <%= Filtros.sel(tipoDoc, "PASAPORTE") %>>Pasaporte</option>
                     </select>
                 </div>
                 <div class="col-md-4 mb-3">
-                    <label class="form-label">Documento (unico)</label>
+                    <label class="form-label">Documento (único)</label>
                     <input type="text" class="form-control" name="documento" maxlength="12" required
                            value="<%= hayDatos && cliente.getDni() != null ? Textos.escapar(cliente.getDni()) : "" %>">
                 </div>
@@ -47,12 +47,12 @@
                 </div>
             </div>
             <div class="mb-3">
-                <label class="form-label">Telefono</label>
+                <label class="form-label">Teléfono</label>
                 <input type="text" class="form-control" name="telefono"
                        value="<%= hayDatos && cliente.getTelefono() != null ? Textos.escapar(cliente.getTelefono()) : "" %>">
             </div>
             <div class="mb-3">
-                <label class="form-label">Direccion</label>
+                <label class="form-label">Dirección</label>
                 <input type="text" class="form-control" name="direccion"
                        value="<%= hayDatos && cliente.getDireccion() != null ? Textos.escapar(cliente.getDireccion()) : "" %>">
             </div>

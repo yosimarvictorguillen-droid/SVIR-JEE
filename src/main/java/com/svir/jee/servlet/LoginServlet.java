@@ -64,7 +64,7 @@ public class LoginServlet extends HttpServlet {
                 LimiteIntentos.fallo(clave);
                 LOG.warn("Inicio de sesion fallido: {} (IP {})", email, req.getRemoteAddr());
                 Auditor.registrar(email, Auditor.LOGIN_FALLIDO, "Panel JSP, IP " + req.getRemoteAddr());
-                req.setAttribute("error", "Correo o contrasena incorrectos.");
+                req.setAttribute("error", "Correo o contraseña incorrectos.");
                 req.setAttribute("email", email);
                 req.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(req, resp);
                 return;

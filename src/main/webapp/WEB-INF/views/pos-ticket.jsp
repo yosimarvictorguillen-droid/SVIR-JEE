@@ -31,7 +31,7 @@
             <% if (pedido.isTieneComprobante()) { %>
             <strong><%= pedido.getComprobanteNumero() %></strong><br>
             <% } %>
-            <span class="small">Pedido #<%= pedido.getId() %> - <%= pedido.getCreatedAt() %></span>
+            <span class="small">Pedido #<%= pedido.getId() %> - <%= com.svir.jee.util.Textos.fechaHora(pedido.getCreatedAt()) %></span>
         </div>
         <hr>
         <div class="small mb-1"><strong><%= pedido.getTipoComprador().toUpperCase() %>:</strong> <%= pedido.getClienteNombre() != null ? pedido.getClienteNombre() : "Sin nombre" %></div>

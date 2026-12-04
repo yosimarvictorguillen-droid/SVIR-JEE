@@ -3,7 +3,7 @@
 <%@ page import="java.util.List" %>
 <%@ page import="com.svir.jee.util.Filtros" %>
 <%
-    request.setAttribute("tituloPagina", "Produccion");
+    request.setAttribute("tituloPagina", "Producción");
     request.setAttribute("paginaActiva", "producciones");
     List<Produccion> producciones = (List<Produccion>) request.getAttribute("producciones");
 %>
@@ -74,7 +74,7 @@
             <td><%= p.getPedidoId() != null ? "#" + p.getPedidoId() : "-" %></td>
             <td><%= p.getUsuarioNombre() %></td>
             <td><span class="badge bg-secondary"><%= p.getEstado() %></span></td>
-            <td><%= p.getCreatedAt() %></td>
+            <td><%= com.svir.jee.util.Textos.fechaHora(p.getCreatedAt()) %></td>
             <td>
                 <a href="<%= ctx %>/app/producciones?action=ver&id=<%= p.getId() %>" class="btn btn-sm btn-outline-secondary">
                     <i class="bi bi-eye"></i>

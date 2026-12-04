@@ -44,7 +44,7 @@
     <div class="col-md-3">
         <% if (verPedidos) { %><a class="stat-link" href="<%= pedidosUrl + "pendientes" %>"><% } %>
         <div class="stat-card">
-            <div class="text-muted small">Pedidos pendientes / en preparacion</div>
+            <div class="text-muted small">Pedidos pendientes / en preparación</div>
             <div class="stat-value"><%= resumen.getPedidosPendientes() + resumen.getPedidosPreparacion() %></div>
         </div>
         <% if (verPedidos) { %></a><% } %>
@@ -85,7 +85,7 @@
         <tr>
             <th>#</th>
             <th>Cliente</th>
-            <th>Tipo de cliente</th><th>Documento / Telefono</th>
+            <th>Tipo de cliente</th><% if (verPedidos) { %><th>Documento / Teléfono</th><% } %>
             <th>Canal</th>
             <th>Total</th>
             <th>Estado</th>
@@ -101,15 +101,15 @@
             <td><% if (verPedidos) { %><a href="<%= ctx %>/app/pedidos?action=ver&id=<%= p.getId() %>">#<%= p.getId() %></a><% } else { %>#<%= p.getId() %><% } %></td>
             <td><%= cliente %></td>
             <td><span class="badge <%= "Cliente".equals(p.getTipoComprador()) ? "bg-info text-dark" : ("Invitado".equals(p.getTipoComprador()) ? "bg-warning text-dark" : "bg-secondary") %>"><%= p.getTipoComprador() %></span></td>
-            <td><%= p.getDocumentoComprador() != null ? p.getDocumentoComprador() : "-" %><br><span class="small text-muted"><%= p.getTelefonoComprador() != null ? p.getTelefonoComprador() : "-" %></span></td>
+            <% if (verPedidos) { %><td><%= p.getDocumentoComprador() != null ? p.getDocumentoComprador() : "-" %><br><span class="small text-muted"><%= p.getTelefonoComprador() != null ? p.getTelefonoComprador() : "-" %></span></td><% } %>
             <td><%= p.getTipoOrigen() %></td>
             <td>S/ <%= p.getTotal() %></td>
             <td><span class="badge bg-secondary badge-estado"><%= p.getEstado() %></span></td>
-            <td><%= p.getCreatedAt() %></td>
+            <td><%= com.svir.jee.util.Textos.fechaHora(p.getCreatedAt()) %></td>
         </tr>
         <% } %>
         <% if (resumen.getPedidosRecientes().isEmpty()) { %>
-        <tr><td colspan="8" class="text-center text-muted">Aun no hay pedidos registrados.</td></tr>
+        <tr><td colspan="8" class="text-center text-muted">Aún no hay pedidos registrados.</td></tr>
         <% } %>
         </tbody>
     </table>

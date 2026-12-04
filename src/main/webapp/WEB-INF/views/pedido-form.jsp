@@ -42,7 +42,7 @@
                             </select>
                         </div>
                         <div class="col-7">
-                            <label class="form-label">Numero</label>
+                            <label class="form-label">Número</label>
                             <input type="text" class="form-control" name="compradorDoc" id="compradorDoc" maxlength="12" required>
                         </div>
                         <div class="col-12">
@@ -64,7 +64,7 @@
                 </div>
             </div>
             <div class="mb-3">
-                <label class="form-label">Observacion</label>
+                <label class="form-label">Observación</label>
                 <input type="text" class="form-control" name="observacion" placeholder="Nota opcional">
             </div>
 

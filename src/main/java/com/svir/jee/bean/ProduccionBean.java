@@ -153,6 +153,11 @@ public class ProduccionBean extends ListadoBase<Produccion> {
     public void terminar() {
         Map<Integer, Integer> cantidades = new HashMap<>();
         for (Fila f : filas) {
+            // Se valida aqui y no en la vista: un validador dentro de la tabla no puede leer lo planificado de cada fila
+            if (f.producida != null && f.producida > f.planificada) {
+                Mensajes.error("De " + f.producto + " no se puede producir más de lo planificado (" + f.planificada + ").");
+                return;
+            }
             cantidades.put(f.detalleId, f.producida == null ? 0 : f.producida);
         }
         try {

@@ -69,7 +69,9 @@ class AuthFilterTest {
         String destino = "/svir-jee/app/dashboard?error=sin_permiso";
         peticion("/app/usuarios", RolUsuario.COCINA, true, destino, false);
         peticion("/app/reportes", RolUsuario.COCINA, true, destino, false);
-        peticion("/app/jsf/usuarios.xhtml", RolUsuario.COCINA, true, destino, false);
+        // Desde el panel JSF se vuelve al dashboard JSF, no al del panel JSP
+        peticion("/app/jsf/usuarios.xhtml", RolUsuario.COCINA, true,
+                "/svir-jee/app/jsf/dashboard.xhtml?error=sin_permiso", false);
     }
 
     @Test
@@ -77,7 +79,8 @@ class AuthFilterTest {
     void repartidorRestringido() throws Exception {
         String destino = "/svir-jee/app/dashboard?error=sin_permiso";
         peticion("/app/pedidos", RolUsuario.REPARTIDOR, true, destino, false);
-        peticion("/app/jsf/pos.xhtml", RolUsuario.REPARTIDOR, true, destino, false);
+        peticion("/app/jsf/pos.xhtml", RolUsuario.REPARTIDOR, true,
+                "/svir-jee/app/jsf/dashboard.xhtml?error=sin_permiso", false);
     }
 
     @Test

@@ -133,7 +133,7 @@
                                         <p class="mb-0"><strong>Responsable:</strong> #{produccionBean.detalle.usuarioNombre}</p>
                                     </div>
                                     <div class="col-md-6">
-                                        <p class="mb-1"><strong>Estado:</strong>
+                                        <p class="mb-1"><strong>Estado:</strong>&#160;
                                             <h:outputText value="#{produccionBean.detalle.estado}" styleClass="badge bg-secondary"/></p>
                                         <p class="mb-0"><strong>Observación:</strong> #{produccionBean.detalle.observacion}</p>
                                     </div>
@@ -148,9 +148,9 @@
                                                      rendered="#{produccionBean.puedeGestionar(produccionBean.detalle)}"
                                                      required="true" requiredMessage="Indica la cantidad."
                                                      converterMessage="Número entero."
-                                                     validatorMessage="Entre 0 y lo planificado."
+                                                     validatorMessage="La cantidad no puede ser negativa."
                                                      styleClass="form-control form-control-sm #{component.valid ? '' : 'is-invalid'}">
-                                            <f:validateLongRange minimum="0" maximum="#{f.planificada}"/>
+                                            <f:validateLongRange minimum="0"/>
                                         </h:inputText>
                                         <h:message for="producida" styleClass="invalid-feedback d-block"/>
                                         <h:outputText value="#{f.producida}"

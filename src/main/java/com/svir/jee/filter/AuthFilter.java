@@ -63,6 +63,9 @@ public class AuthFilter implements Filter {
         PERMISOS.put("/app/jsf/usuarios.xhtml", EnumSet.of(RolUsuario.ADMIN));
         PERMISOS.put("/app/jsf/reportes.xhtml", EnumSet.of(RolUsuario.ADMIN));
         PERMISOS.put("/app/jsf/auditoria.xhtml", EnumSet.of(RolUsuario.ADMIN));
+        // Pagina con BootsFaces y servlet que responde a las llamadas Ajax del dashboard
+        PERMISOS.put("/app/jsf/inventario.xhtml", EnumSet.of(RolUsuario.ADMIN, RolUsuario.VENTAS));
+        PERMISOS.put("/app/ajax/stock-bajo", EnumSet.of(RolUsuario.ADMIN, RolUsuario.VENTAS, RolUsuario.COCINA));
     }
 
     @Override
@@ -83,9 +86,11 @@ public class AuthFilter implements Filter {
 
         Set<RolUsuario> rolesPermitidos = PERMISOS.get(path);
         if (rolesPermitidos != null && !rolesPermitidos.contains(usuario.getRol())) {
-            LOG.warn("Acceso denegado: {} ({}) intento entrar a {}", usuario.getEmail(), usuario.getRol(), path);
-            Auditor.registrar(usuario.getEmail(), Auditor.ACCESO_DENEGADO, "Rol " + usuario.getRol() + " intento entrar a " + path);
-            resp.sendRedirect(req.getContextPath() + "/app/dashboard?error=sin_permiso");
+            LOG.warn("Acceso denegado: {} ({}) intentó entrar a {}", usuario.getEmail(), usuario.getRol(), path);
+            Auditor.registrar(usuario.getEmail(), Auditor.ACCESO_DENEGADO, "Rol " + usuario.getRol() + " intentó entrar a " + path);
+            // Cada panel devuelve a su propio dashboard
+            String inicio = path.startsWith("/app/jsf/") ? "/app/jsf/dashboard.xhtml" : "/app/dashboard";
+            resp.sendRedirect(req.getContextPath() + inicio + "?error=sin_permiso");
             return;
         }
 

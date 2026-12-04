@@ -60,7 +60,7 @@
             <div class="nav-sub <%= abreCocina ? "open" : "" %>">
                 <a class="nav-link <%= paginaActiva.equals("ingredientes") ? "active" : "" %>" href="<%= ctx %>/app/ingredientes">Ingredientes</a>
                 <a class="nav-link <%= paginaActiva.equals("recetas") ? "active" : "" %>" href="<%= ctx %>/app/recetas">Recetas</a>
-                <a class="nav-link <%= paginaActiva.equals("producciones") ? "active" : "" %>" href="<%= ctx %>/app/producciones">Produccion</a>
+                <a class="nav-link <%= paginaActiva.equals("producciones") ? "active" : "" %>" href="<%= ctx %>/app/producciones">Producci&oacute;n</a>
             </div>
             <% } %>
 
@@ -71,7 +71,7 @@
             <% } %>
 
             <% if (esAdmin) { %>
-            <button type="button" class="nav-group <%= abreAdmin ? "open" : "" %>"><i class="bi bi-gear"></i> Administracion <i class="bi bi-chevron-down chev"></i></button>
+            <button type="button" class="nav-group <%= abreAdmin ? "open" : "" %>"><i class="bi bi-gear"></i> Administraci&oacute;n <i class="bi bi-chevron-down chev"></i></button>
             <div class="nav-sub <%= abreAdmin ? "open" : "" %>">
                 <a class="nav-link <%= paginaActiva.equals("movimientos") ? "active" : "" %>" href="<%= ctx %>/app/movimientos">Movimientos</a>
                 <a class="nav-link <%= paginaActiva.equals("usuarios") ? "active" : "" %>" href="<%= ctx %>/app/usuarios">Usuarios</a>
@@ -123,7 +123,7 @@
         </header>
         <main class="svir-content">
             <% if (request.getParameter("error") != null && "sin_permiso".equals(request.getParameter("error"))) { %>
-                <div class="alert alert-warning">No tienes permiso para acceder a ese modulo.</div>
+                <div class="alert alert-warning">No tienes permiso para acceder a ese m&oacute;dulo.</div>
             <% } %>
             <% if (request.getAttribute("error") != null) { %>
                 <div class="alert alert-danger"><%= request.getAttribute("error") %></div>

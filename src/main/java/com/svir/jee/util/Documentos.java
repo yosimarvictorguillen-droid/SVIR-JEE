@@ -39,18 +39,18 @@ public final class Documentos {
         }
         switch (tipoValido(tipo)) {
             case "CE":
-                return doc.matches("[A-Z0-9]{9,12}") ? null : "El carne de extranjeria debe tener entre 9 y 12 letras o numeros.";
+                return doc.matches("[A-Z0-9]{9,12}") ? null : "El carné de extranjería debe tener entre 9 y 12 letras o números.";
             case "PASAPORTE":
-                return doc.matches("[A-Z0-9]{6,12}") ? null : "El pasaporte debe tener entre 6 y 12 letras o numeros.";
+                return doc.matches("[A-Z0-9]{6,12}") ? null : "El pasaporte debe tener entre 6 y 12 letras o números.";
             default:
-                return doc.matches("\\d{8}") ? null : "El DNI debe tener 8 digitos.";
+                return doc.matches("\\d{8}") ? null : "El DNI debe tener 8 dígitos.";
         }
     }
 
     public static String etiqueta(String tipo) {
         switch (tipoValido(tipo)) {
             case "CE":
-                return "Carne de extranjeria";
+                return "Carné de extranjería";
             case "PASAPORTE":
                 return "Pasaporte";
             default:
