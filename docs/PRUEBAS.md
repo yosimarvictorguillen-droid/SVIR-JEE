@@ -1,6 +1,6 @@
 # Pruebas de software y de seguridad
 
-Resultado de la última ejecución de `mvn clean package`: **56 pruebas, 0 fallos, 0 errores, 0 omitidas**.
+Resultado de la última ejecución de `mvn clean package`: **64 pruebas, 0 fallos, 0 errores, 0 omitidas**.
 
 ## 1. Cómo ejecutarlas
 
@@ -28,12 +28,14 @@ mvn clean package        # pruebas + construcción del .war (si una prueba falla
 | `ExcelExportadorTest` | 3 | El libro `.xlsx` (Apache POI) se genera y se vuelve a leer con los datos correctos. |
 | `DaoLecturaTest` | 5 | Consultas JDBC de productos, ingredientes, clientes, usuarios, reportes y pedidos. |
 | `AuditoriaDAOTest` | 2 | JPA: `persistence.xml`, guardar, filtrar con JPQL, escapar `LIKE` y borrar. |
-| `ApiRestTest` | 7 | API REST en memoria: JSON del catálogo, `404`, id no numérico, reglas de rol del `PUT`. |
+| `ApiRestTest` | 9 | API REST en memoria: JSON del catálogo, `404`, id no numérico, `POST` de documento, reglas de rol del `PUT`. |
 | `AuthFilterTest` | 6 | Control de acceso por rol en el panel JSP y JSF. |
 | `InyeccionSqlTest` | 2 | Seguridad: payloads de inyección SQL en usuario y cliente. |
 | `XssTest` | 2 | Seguridad: payloads XSS en `Textos.limpiar` y `Textos.escapar`. |
 | `CabecerasSeguridadTest` | 3 | Seguridad: cabeceras HTTP y `no-store` en el panel. |
-| **Total** | **56** | |
+| `VistasXhtmlTest` | 3 | Las páginas `.xhtml` son XML bien formado, sus plantillas existen y ningún validador toma límites de la fila de una tabla. |
+| `VentaFacadeTest` | 3 | La fachada de venta llama al DAO en orden y no crea pedidos con comprobante o comprador inválidos (Mockito). |
+| **Total** | **64** | |
 
 ## 3. Pruebas de seguridad: resultados y hallazgos
 
@@ -51,6 +53,7 @@ Revisión del código y pruebas automáticas contra los riesgos más comunes (re
 | S-06 | A05 Configuración | La cookie de sesión era legible desde JavaScript. | `HttpOnly` en `web.xml`. | Revisión de `web.xml` |
 | S-07 | A04 Diseño | Tras cerrar sesión, el botón *Atrás* podía mostrar páginas del panel guardadas en caché. | `Cache-Control: no-store` en el panel. | `CabecerasSeguridadTest` |
 | S-08 | A03 Inyección (XSS reflejado) | Tras un login fallido, el correo escrito se volvía a imprimir sin escapar dentro del campo del formulario (`value="..."`): una comilla permitía inyectar HTML. | `Textos.limpiar` al leerlo (quita `<`, `>`, `&`, comillas). | `XssTest` |
+| S-09 | A01 Control de acceso (CSRF) | OWASP ZAP: la cookie de sesión no declaraba el atributo `SameSite`. | `<CookieProcessor sameSiteCookies="lax"/>` en `META-INF/context.xml`. | Verificado en el navegador (`HttpOnly`, `SameSite=Lax`) |
 
 ### Controles verificados (sin hallazgos)
 
@@ -68,14 +71,36 @@ Revisión del código y pruebas automáticas contra los riesgos más comunes (re
 | P-01 | El usuario ADMIN inicial (`admin@dulcemomento.com`) tiene una contraseña conocida. | Medio | Cambiarla en el primer ingreso (pantalla *Usuarios*). |
 | P-02 | Cualquiera puede consultar el estado de un pedido si conoce su número (página *Mis pedidos* y `GET /api/pedidos/{id}/estado`). No se muestran datos personales. | Bajo | Aceptado por diseño de la tienda; mejora futura: código de seguimiento. |
 | P-03 | En desarrollo se usa HTTP. | Medio | En producción servir por HTTPS y marcar la cookie como `Secure`. |
-| P-04 | Los formularios JSP del panel y el `PUT` de la API no llevan token anti-CSRF (JSF sí, por su `ViewState`). | Medio | Mejora futura: token CSRF; el navegador ya limita las cookies entre sitios (`SameSite`). |
+| P-04 | Los formularios JSP del panel y el `PUT` de la API no llevan token anti-CSRF (JSF sí, por su `ViewState`). | Medio | Mejora futura: token CSRF; la cookie `SameSite=Lax` ya limita las peticiones desde otros sitios. |
 | P-05 | No hay `Content-Security-Policy` porque la interfaz usa scripts de CDN y *inline*. | Bajo | Mejora futura. |
+| P-06 | Los recursos cargados desde CDN no llevan atributo de integridad (`integrity`). | Medio | Mejora futura. |
+| P-07 | BootsFaces 2.0.1 incluye `jquery.datatables` 1.10.23, con una vulnerabilidad conocida (CVE-2021-23445). | Medio | Riesgo aceptado: viene dentro de la librería y solo se carga en la página *Inventario* (ADMIN y VENTAS). Actualizar cuando BootsFaces publique una versión corregida. |
 
-### Pruebas manuales recomendadas antes de exponer el sistema
+## 4. Análisis con OWASP ZAP
 
-Estas **no** se ejecutaron todavía en esta versión; se sugieren con herramientas de apoyo:
+ZAP 2.17.1, 4 de diciembre de 2026, **análisis pasivo** (exploración manual de la tienda y del panel, sin ataques
+activos), limitado a `http://localhost:8080`. **Ninguna alerta de riesgo alto.**
 
-1. **OWASP ZAP** (*baseline scan*) contra `http://localhost:8080/svir-jee/` y revisar alertas.
-2. **OWASP Dependency-Check** (`mvn org.owasp:dependency-check-maven:check`) para vulnerabilidades en las librerías.
-3. Intentar entrar a `/app/usuarios` con un usuario de rol COCINA y comprobar que redirige con `error=sin_permiso`.
-4. Escribir `<script>alert(1)</script>` en nombre, dirección y observación de un pedido y comprobar que se muestra como texto.
+| Alerta | Riesgo | Evaluación |
+|---|---|---|
+| Ausencia de tokens anti-CSRF | Medio | El formulario revisado es JSF, protegido con `ViewState`. Ver P-04. |
+| Cabecera `Content-Security-Policy` no configurada | Medio | P-05. |
+| Falta de atributo de integridad en recursos externos | Medio | P-06. |
+| Librería JavaScript vulnerable | Medio | P-07. |
+| Cookie sin atributo `SameSite` | Bajo | Corregida (S-09). |
+| Marcas de tiempo Unix | Bajo | Detectada en un archivo de librería (`datatables.min.js`); sin impacto. |
+| Scripts JavaScript de otros dominios | Bajo | Esperado: Bootstrap y jQuery desde CDN. |
+| 5 avisos informativos | Informativo | Sin acción. |
+
+La corrección S-09 se aplicó después del análisis; no se volvió a ejecutar ZAP.
+
+## 5. Pruebas manuales en pantalla
+
+| Prueba | Resultado |
+|---|---|
+| Entrar a un módulo sin permiso con un rol distinto de ADMIN | Redirige al dashboard con aviso. |
+| Cinco contraseñas incorrectas seguidas | El acceso queda bloqueado 15 minutos. |
+| Escribir `<script>alert(1)</script>` en la referencia de un pedido con delivery | Se muestra como texto sin `<` ni `>`; no se ejecuta. |
+| Respaldo de la base con `scripts\backup-bd.bat` | Genera el `.sql` con las 14 tablas (la restauración no se ha probado). |
+
+**Pendiente:** OWASP Dependency-Check (`mvn org.owasp:dependency-check-maven:check`) para revisar las librerías.

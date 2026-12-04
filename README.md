@@ -10,12 +10,12 @@ Tomcat: dos paneles para el personal (JSP y Jakarta Faces), una **tienda públic
 | Capa | Tecnología |
 |---|---|
 | Lenguaje y servidor | Java 21, Apache Tomcat 11 (Jakarta EE 11), Maven (`.war`) |
-| Interfaz | Jakarta Faces 4.1 (Mojarra) + Facelets, JSP/Servlets, Bootstrap 5, Ajax (`f:ajax`) y jQuery |
+| Interfaz | Jakarta Faces 4.1 (Mojarra) + Facelets, JSP/Servlets, Bootstrap 5, BootsFaces 2.0 (página *Inventario*), Ajax (`f:ajax`) y jQuery |
 | Beans | CDI (Weld 6): `@ViewScoped`, `@SessionScoped`, `@RequestScoped` |
 | API | Jakarta REST (Jersey 3.1) + Jackson, rutas `/api/*` |
 | Datos | MySQL 8 · DAO con JDBC puro (`PreparedStatement`) · JPA/Hibernate para la bitácora (`persistence.xml`) |
 | Librerías | Google Guava, Apache Commons Lang, Apache POI (Excel), Logback/SLF4J, jBCrypt |
-| Pruebas | JUnit 5 + Mockito: 56 pruebas (unitarias, integración, API y seguridad) |
+| Pruebas | JUnit 5 + Mockito: 64 pruebas (unitarias, integración, API y seguridad) |
 
 Documentación técnica en [`docs/`](docs): [arquitectura](docs/ARQUITECTURA.md), [API REST](docs/API.md),
 [base de datos](docs/BASE_DE_DATOS.md), [pruebas y seguridad](docs/PRUEBAS.md) y [despliegue](docs/DESPLIEGUE.md).
@@ -46,6 +46,7 @@ Roles: `ADMIN`, `VENTAS`, `COCINA`, `REPARTIDOR` (sesión `HttpSession`, `AuthFi
 | Dashboard | `/app/dashboard` | `/app/jsf/dashboard.xhtml` | Todos |
 | Productos, Clientes, Invitados, Pedidos, Punto de venta | `/app/...` | `/app/jsf/....xhtml` | ADMIN, VENTAS |
 | Ingredientes, Recetas, Producción | `/app/...` | `/app/jsf/....xhtml` | ADMIN, COCINA |
+| Inventario (BootsFaces) | — | `/app/jsf/inventario.xhtml` | ADMIN, VENTAS |
 | Reparto | `/app/repartidor` | `/app/jsf/repartidor.xhtml` | ADMIN, VENTAS, REPARTIDOR |
 | Movimientos, Usuarios, Reportes (con **Exportar a Excel**) | `/app/...` | `/app/jsf/....xhtml` | ADMIN |
 | **Auditoría** (bitácora JPA) | — | `/app/jsf/auditoria.xhtml` | ADMIN |
@@ -54,7 +55,7 @@ Login del personal: JSP en `/login`, JSF en `/jsf/login.xhtml` (comparten la mis
 
 ### API REST
 
-`GET /api/productos`, `GET /api/productos/{id}`, `GET /api/pedidos/{id}/estado` (públicos) y
+`GET /api/productos`, `GET /api/productos/{id}`, `GET /api/pedidos/{id}/estado` (públicos), `POST /api/documentos/validar` (checkout) y
 `PUT /api/pedidos/{id}/estado` (personal con sesión). Detalle y ejemplos en [`docs/API.md`](docs/API.md).
 
 ---
@@ -75,7 +76,7 @@ Cada operación abre su propia `Connection`, usa `setAutoCommit(false)` y hace `
 ## Seguridad
 
 BCrypt, límite de intentos, cambio de sesión al ingresar, `AuthFilter` por rol, consultas con parámetros, texto
-limpio/escapado, cabeceras HTTP de seguridad, cookie `HttpOnly` y bitácora de auditoría. Resultados de las pruebas y
+limpio/escapado, cabeceras HTTP de seguridad, cookie `HttpOnly` y `SameSite=Lax` y bitácora de auditoría. Resultados de las pruebas y
 observaciones pendientes en [`docs/PRUEBAS.md`](docs/PRUEBAS.md).
 
 ---
@@ -95,11 +96,12 @@ SVIR-JEE/
     │   ├── api/                # recursos REST + DTO
     │   ├── bean/ , bean/tienda/  # Managed Beans (panel y tienda)
     │   ├── dao/ , db/          # DAO JDBC, ConexionBD, JpaUtil
+    │   ├── facade/             # VentaFacade (venta del punto de venta)
     │   ├── filter/             # Encoding, SecurityHeaders, Auth
     │   ├── model/ , servlet/ , util/
     ├── main/resources/         # db.properties(.example), logback.xml, META-INF/persistence.xml
     ├── main/webapp/            # tienda/, app/jsf/, jsf/, WEB-INF/{templates,views}, assets/
-    └── test/java/              # 56 pruebas JUnit
+    └── test/java/              # 64 pruebas JUnit
 ```
 
 ---

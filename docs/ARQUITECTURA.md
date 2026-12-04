@@ -46,8 +46,9 @@ Dos paneles de personal conviven (JSP del APF1 y JSF del APF2) y comparten los m
 |---|---|---|
 | Modelo | `model` | Entidades y enumeraciones (`Pedido`, `Producto`, `EstadoPedido`, ...). `Auditoria` es entidad JPA. |
 | Acceso a datos | `dao`, `db` | Un DAO por tabla con `PreparedStatement`; `ConexionBD` (singleton) y `JpaUtil` (fábrica JPA). |
-| Controlador web (JSP) | `servlet` | Servlets del panel JSP y `ImagenServlet`, `TiendaRedirectServlet`. |
+| Controlador web (JSP) | `servlet` | Servlets del panel JSP, `ImagenServlet`, `TiendaRedirectServlet` y `StockAjaxServlet` (JSON para el Ajax del dashboard JSF). |
 | Controlador web (JSF) | `bean`, `bean.tienda` | Managed Beans CDI: `@ViewScoped`, `@SessionScoped`, `@RequestScoped`. |
+| Fachada | `facade` | `VentaFacade`: la venta del punto de venta en una sola operación. |
 | API REST | `api` | Recursos Jakarta REST + DTO (`ProductoDTO`, `PedidoEstadoDTO`, `ErrorDTO`). |
 | Transversal | `filter`, `util` | Seguridad (`AuthFilter`, `SecurityHeadersFilter`), `Auditor`, `LimiteIntentos`, `ExcelExportador`. |
 | Vistas | `webapp/app/jsf`, `webapp/tienda`, `WEB-INF/templates`, `WEB-INF/views` | Facelets (`*.xhtml`) con plantillas y JSP. |
@@ -61,7 +62,7 @@ Dos paneles de personal conviven (JSP del APF1 y JSF del APF2) y comparten los m
 | **DTO** | `api/ProductoDTO`, `PedidoEstadoDTO` | Contrato JSON propio, sin exponer campos internos ni datos personales. |
 | **Singleton** | `ConexionBD`, `JpaUtil` | Una única fuente de configuración de conexión y una sola `EntityManagerFactory`. |
 | **Template Method** | `ListadoBase<T>` | Paginación y filtros de los listados; cada módulo solo define `cargar()` y `textoBusqueda()`. |
-| **Facade** | `Compradores`, `Auditor`, `ExcelExportador` | Una llamada sencilla que oculta varios DAO o una librería. |
+| **Facade** | `facade/VentaFacade` (usada por `PosBean`); también `Compradores`, `Auditor`, `ExcelExportador` | Una llamada sencilla que coordina comprador, pedido y comprobante, u oculta varios DAO o una librería. |
 | **Front Controller** | `FacesServlet`, `ServletContainer` de Jersey, `AuthFilter` | Un punto de entrada por tecnología. |
 | **Filter / Chain of Responsibility** | `EncodingFilter`, `SecurityHeadersFilter`, `AuthFilter` | Reglas transversales antes del controlador. |
 
@@ -84,7 +85,9 @@ Dos paneles de personal conviven (JSP del APF1 y JSF del APF2) y comparten los m
 | **Hibernate (JPA)** | Bitácora de auditoría (`persistence.xml`, unidad `svirPU`). |
 | **Jersey + Jackson** | API REST en `/api/*`. |
 | **jBCrypt** | Hash de contraseñas. |
-| **JUnit 5 + Mockito** | 56 pruebas automáticas (ver `PRUEBAS.md`). |
+| **BootsFaces** | Componentes JSF (`b:panel`, `b:dataTable`) en `/app/jsf/inventario.xhtml`. Es una página independiente porque usa Bootstrap 3 y el resto del sistema usa Bootstrap 5. |
+| **jQuery** | Ajax `GET`, `POST` y `PUT` a la API y `GET` al servlet de stock bajo. |
+| **JUnit 5 + Mockito** | 64 pruebas automáticas (ver `PRUEBAS.md`). |
 
 ## 6. Seguridad por capas
 
@@ -92,15 +95,15 @@ Dos paneles de personal conviven (JSP del APF1 y JSF del APF2) y comparten los m
 2. **Autorización**: `AuthFilter` por rol en `/app/*`; la API de cambio de estado valida el rol de la sesión.
 3. **Entrada**: `Textos.limpiar` / `Documentos.validar`; consultas con parámetros (JDBC y JPQL).
 4. **Salida**: Facelets escapa `#{...}` por defecto; JSP usa `Textos.escapar`.
-5. **Navegador**: cabeceras de seguridad (`SecurityHeadersFilter`) y cookie de sesión `HttpOnly`.
+5. **Navegador**: cabeceras de seguridad (`SecurityHeadersFilter`) y cookie de sesión `HttpOnly` y `SameSite=Lax`.
 6. **Trazabilidad**: tabla `auditoria` (JPA) y log de Logback.
 
 ## 7. Correspondencia con la rúbrica del avance final
 
 | Criterio | Dónde se cumple |
 |---|---|
-| Interfaces gráficas (JSF) | 13 pantallas del panel + 5 de la tienda (`/tienda/*.xhtml`), Facelets, navegación con `h:link`, Ajax con `f:ajax`, Bootstrap 5, jQuery `GET` a la API. |
-| Lógica y operaciones | Managed Beans, `h:dataTable`, servlets, API REST (modelo, controlador y servicio). |
+| Interfaces gráficas (JSF) | 15 pantallas del panel + 5 de la tienda (`/tienda/*.xhtml`), Facelets, navegación con `h:link`, Ajax con `f:ajax`, Bootstrap 5, BootsFaces, jQuery `GET`, `POST` y `PUT` a la API. |
+| Lógica y operaciones | Managed Beans, `h:dataTable`, servlets (incluido el Ajax a `StockAjaxServlet`), `VentaFacade`, API REST (modelo, controlador y servicio). |
 | Persistencia BBDD | DAO + JDBC, JPA con `persistence.xml`, `schema.sql`, `scripts/backup-bd.bat` y `restore-bd.bat`. |
 | Recursos Java | MVC, DAO, SOLID, TDD (pruebas), Guava, POI, Commons y Logback. |
 | Pruebas y seguridad | `docs/PRUEBAS.md`. |
