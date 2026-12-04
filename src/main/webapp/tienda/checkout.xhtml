@@ -73,6 +73,8 @@
                                                      styleClass="form-control #{component.valid ? '' : 'is-invalid'}"/>
                                     </div>
                                     <h:message for="documento" styleClass="invalid-feedback d-block"/>
+                                    <!-- Aviso de formato: lo completa jQuery con la respuesta del POST a la API -->
+                                    <div id="avisoDocumento" class="small" aria-live="polite"></div>
                                     <div class="form-text">Identifica tus pedidos. Si ya tienes cuenta,
                                         <a href="#" data-bs-toggle="modal" data-bs-target="#authModal" onclick="mostrarTabAuth('tabLogin')">inicia sesión</a>.</div>
                                 </div>
@@ -121,8 +123,37 @@
             </div>
         </div>
 
+        <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
         <script>
             //<![CDATA[
+            // jQuery POST: valida el formato del documento al salir del campo o al cambiar el tipo.
+            // Solo es una ayuda: el servidor vuelve a validar al confirmar el pedido.
+            $(function () {
+                function validarDocumento() {
+                    var numero = document.getElementById("formCheckout:documento");
+                    var tipo = document.getElementById("formCheckout:tipoDocumento");
+                    var aviso = $("#avisoDocumento");
+                    if (!numero || !tipo || !$.trim(numero.value)) {
+                        aviso.text("");
+                        return;
+                    }
+                    $.ajax({
+                        url: "#{request.contextPath}/api/documentos/validar",
+                        method: "POST",
+                        contentType: "application/json",
+                        dataType: "json",
+                        data: JSON.stringify({ tipo: tipo.value, documento: numero.value })
+                    }).done(function (r) {
+                        aviso.text(r.valido ? "Documento con formato correcto." : r.mensaje)
+                             .toggleClass("text-success", r.valido)
+                             .toggleClass("text-danger", !r.valido);
+                    }).fail(function () {
+                        aviso.text("");
+                    });
+                }
+                $(document).on("change", "[id='formCheckout:documento'], [id='formCheckout:tipoDocumento']", validarDocumento);
+            });
+
             // Guarda las coordenadas del navegador en el campo oculto del formulario JSF.
             function marcarUbicacion() {
                 if (!navigator.geolocation) {

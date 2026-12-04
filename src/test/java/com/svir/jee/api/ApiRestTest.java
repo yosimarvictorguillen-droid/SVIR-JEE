@@ -17,6 +17,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -49,7 +50,7 @@ class ApiRestTest {
             hayBd = false;
         }
         // Solo los recursos publicos: PedidoAdminResource necesita un contenedor servlet (HttpServletRequest)
-        jersey = new ApplicationHandler(new ResourceConfig(ProductoResource.class, PedidoResource.class)
+        jersey = new ApplicationHandler(new ResourceConfig(ProductoResource.class, PedidoResource.class, DocumentoResource.class)
                 .register(JacksonFeature.class));
     }
 
@@ -60,6 +61,16 @@ class ApiRestTest {
     private static Respuesta get(String ruta) throws Exception {
         ContainerRequest peticion = new ContainerRequest(BASE, BASE.resolve("." + ruta), "GET", sinSeguridad(),
                 new MapPropertiesDelegate(), null);
+        ByteArrayOutputStream salida = new ByteArrayOutputStream();
+        ContainerResponse r = jersey.apply(peticion, salida).get();
+        return new Respuesta(r.getStatus(), String.valueOf(r.getMediaType()), salida.toString(StandardCharsets.UTF_8));
+    }
+
+    private static Respuesta post(String ruta, String json) throws Exception {
+        ContainerRequest peticion = new ContainerRequest(BASE, BASE.resolve("." + ruta), "POST", sinSeguridad(),
+                new MapPropertiesDelegate(), null);
+        peticion.header("Content-Type", "application/json");
+        peticion.setEntityStream(new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)));
         ByteArrayOutputStream salida = new ByteArrayOutputStream();
         ContainerResponse r = jersey.apply(peticion, salida).get();
         return new Respuesta(r.getStatus(), String.valueOf(r.getMediaType()), salida.toString(StandardCharsets.UTF_8));
@@ -120,6 +131,26 @@ class ApiRestTest {
         assumeTrue(hayBd, "MySQL no disponible");
         int codigo = get("/productos/1%20OR%201=1").estado();
         assertTrue(codigo == 404 || codigo == 400, "codigo inesperado: " + codigo);
+    }
+
+    // ---------- POST de validacion de documento (sin base de datos) ----------
+
+    @Test
+    @DisplayName("POST /api/documentos/validar acepta un DNI de 8 digitos")
+    void documentoValido() throws Exception {
+        Respuesta r = post("/documentos/validar", "{\"tipo\":\"DNI\",\"documento\":\"12345678\"}");
+        assertEquals(200, r.estado(), r.cuerpo());
+        assertTrue(JSON.readTree(r.cuerpo()).get("valido").asBoolean());
+    }
+
+    @Test
+    @DisplayName("POST /api/documentos/validar explica por que un documento no es valido")
+    void documentoInvalido() throws Exception {
+        Respuesta r = post("/documentos/validar", "{\"tipo\":\"DNI\",\"documento\":\"12' OR '1'='1\"}");
+        assertEquals(200, r.estado(), r.cuerpo());
+        JsonNode cuerpo = JSON.readTree(r.cuerpo());
+        assertTrue(!cuerpo.get("valido").asBoolean());
+        assertTrue(cuerpo.get("mensaje").asText().contains("DNI"));
     }
 
     // ---------- reglas de rol del PUT (sin servidor ni base de datos) ----------

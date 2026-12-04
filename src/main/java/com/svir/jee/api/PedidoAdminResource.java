@@ -76,7 +76,7 @@ public class PedidoAdminResource {
             }
             dao.cambiarEstado(id, nuevo);
             LOG.info("API: pedido #{} de {} a {} por {}", id, actual, nuevo, usuario.getEmail());
-            Auditor.registrar(usuario.getEmail(), Auditor.API_ESTADO_PEDIDO, "Pedido #" + id + ": " + actual + " -> " + nuevo);
+            Auditor.registrar(usuario.getEmail(), Auditor.API_ESTADO_PEDIDO, "Pedido #" + id + ": de " + actual + " a " + nuevo);
             return dao.buscarPorId(id)
                     .map(p -> Response.ok(PedidoEstadoDTO.desde(p)).build())
                     .orElseGet(() -> error(Response.Status.NOT_FOUND, "No existe el pedido " + id + "."));

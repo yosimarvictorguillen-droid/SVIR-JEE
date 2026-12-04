@@ -10,6 +10,7 @@ import org.glassfish.jersey.server.ResourceConfig;
  *   <li>{@code GET /api/productos} y {@code GET /api/productos/{id}}: catalogo publico.</li>
  *   <li>{@code GET /api/pedidos/{id}/estado}: estado publico de un pedido (sin datos personales).</li>
  *   <li>{@code PUT /api/pedidos/{id}/estado}: cambio de estado, solo personal con sesion iniciada.</li>
+ *   <li>{@code POST /api/documentos/validar}: formato del documento (lo usa el checkout).</li>
  * </ul>
  * Jersey registra esta aplicacion solo al encontrar la anotacion {@link ApplicationPath}.
  */

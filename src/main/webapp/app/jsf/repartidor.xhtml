@@ -9,7 +9,10 @@
     <ui:define name="content">
         <h1 class="h3 mb-3">Panel de reparto <small class="text-muted fs-6">(versión JSF)</small></h1>
 
-        <h:form id="formReparto">
+        <!-- Avisos de los cambios de estado (los escribe jQuery) -->
+        <div id="avisoReparto" class="alert d-none" role="status"></div>
+
+        <div id="panelReparto">
             <div class="row g-3">
                 <!-- Para recoger -->
                 <div class="col-md-4">
@@ -22,8 +25,8 @@
                                 <div class="small text-muted">#{parte}</div>
                             </ui:repeat>
                             <p class="mb-2 mt-2"><strong>Total: S/ <h:outputText value="#{p.total}"><f:convertNumber pattern="#,##0.00"/></h:outputText></strong></p>
-                            <h:commandButton value="Salir a repartir" action="#{repartidorBean.marcarEnCamino(p)}"
-                                             styleClass="btn btn-sm btn-amber w-100"/>
+                            <button type="button" class="btn btn-sm btn-amber w-100 js-estado"
+                                    data-id="#{p.id}" data-estado="EN_CAMINO">Salir a repartir</button>
                         </div></div>
                     </ui:repeat>
                 </div>
@@ -39,8 +42,8 @@
                                 <div class="small text-muted">#{parte}</div>
                             </ui:repeat>
                             <p class="mb-2 mt-2"><strong>Total: S/ <h:outputText value="#{p.total}"><f:convertNumber pattern="#,##0.00"/></h:outputText></strong></p>
-                            <h:commandButton value="Marcar entregado" action="#{repartidorBean.marcarEntregado(p)}"
-                                             styleClass="btn btn-sm btn-success w-100"/>
+                            <button type="button" class="btn btn-sm btn-success w-100 js-estado"
+                                    data-id="#{p.id}" data-estado="ENTREGADO">Marcar entregado</button>
                         </div></div>
                     </ui:repeat>
                 </div>
@@ -58,6 +61,46 @@
                     </ui:repeat>
                 </div>
             </div>
-        </h:form>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+        <script>
+            //<![CDATA[
+            // jQuery PUT: cambia el estado del pedido por la API REST (la misma sesion del panel valida el rol).
+            $(function () {
+                function avisar(texto, tipo) {
+                    $("#avisoReparto").removeClass("d-none alert-success alert-danger").addClass("alert-" + tipo).text(texto);
+                }
+
+                // Mensaje que quedo pendiente antes de recargar la pagina
+                var pendiente = window.sessionStorage.getItem("avisoReparto");
+                if (pendiente) {
+                    window.sessionStorage.removeItem("avisoReparto");
+                    avisar(pendiente, "success");
+                }
+
+                $("#panelReparto").on("click", ".js-estado", function () {
+                    var boton = $(this).prop("disabled", true);
+                    var id = boton.data("id");
+                    var estado = boton.data("estado");
+                    $.ajax({
+                        url: "#{request.contextPath}/api/pedidos/" + encodeURIComponent(id) + "/estado",
+                        method: "PUT",
+                        contentType: "application/json",
+                        dataType: "json",
+                        data: JSON.stringify({ estado: estado })
+                    }).done(function () {
+                        var texto = estado === "ENTREGADO" ? "entregado" : "en camino";
+                        window.sessionStorage.setItem("avisoReparto", "Pedido #" + id + " marcado como " + texto + ".");
+                        window.location.reload();
+                    }).fail(function (xhr) {
+                        boton.prop("disabled", false);
+                        var detalle = xhr.responseJSON && xhr.responseJSON.error;
+                        avisar(detalle || "No se pudo actualizar el pedido. Recarga la página e inténtalo de nuevo.", "danger");
+                    });
+                });
+            });
+            //]]>
+        </script>
     </ui:define>
 </ui:composition>
