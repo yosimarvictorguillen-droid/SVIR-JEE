@@ -9,6 +9,11 @@
     <ui:define name="content">
         <h1 class="h3 mb-4">Dashboard <small class="text-muted fs-6">(versión JSF)</small></h1>
 
+        <!-- Aviso cuando AuthFilter devuelve aquí a un rol sin permiso -->
+        <h:panelGroup rendered="#{param.error eq 'sin_permiso'}" layout="block" styleClass="alert alert-warning">
+            No tienes permiso para acceder a ese módulo.
+        </h:panelGroup>
+
         <div class="row g-3 mb-4">
             <div class="col-6 col-lg-3">
                 <div class="card stat-card h-100"><div class="card-body">
@@ -61,6 +66,43 @@
             </div>
         </div>
 
+        <!-- Ajax con jQuery a un WebServlet: carga el detalle del stock bajo sin recargar la pagina -->
+        <h:panelGroup rendered="#{menuBean.verVentas or menuBean.verCocina}" layout="block" styleClass="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Alertas de stock</span>
+                <button type="button" id="btnStock" class="btn btn-sm btn-outline-dark">Ver detalle</button>
+            </div>
+            <div class="card-body">
+                <div id="stockDetalle" class="small text-muted" aria-live="polite">Pulsa "Ver detalle" para consultar.</div>
+            </div>
+            <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+            <script>
+                //<![CDATA[
+                $(function () {
+                    $("#btnStock").on("click", function () {
+                        var caja = $("#stockDetalle").text("Consultando...");
+                        $.getJSON("#{request.contextPath}/app/ajax/stock-bajo")
+                            .done(function (r) {
+                                var lista = $("<ul class='mb-0'></ul>");
+                                $.each(r.productos.concat(r.ingredientes), function (i, f) {
+                                    // .text() evita que un nombre se interprete como HTML
+                                    $("<li></li>").text(f.nombre + ": " + f.stock + " (mínimo " + f.minimo + ")").appendTo(lista);
+                                });
+                                if (lista.children().length) {
+                                    caja.empty().append(lista);
+                                } else {
+                                    caja.text("No hay productos ni ingredientes con stock bajo.");
+                                }
+                            })
+                            .fail(function () {
+                                caja.text("No se pudo consultar el stock.");
+                            });
+                    });
+                });
+                //]]>
+            </script>
+        </h:panelGroup>
+
         <div class="card">
             <div class="card-header fw-semibold">Pedidos recientes</div>
             <div class="table-responsive">
@@ -79,7 +121,8 @@
                         <f:facet name="header">Tipo de cliente</f:facet>
                         <h:outputText value="#{p.tipoComprador}" styleClass="badge #{p.tipoComprador eq 'Cliente' ? 'bg-info text-dark' : (p.tipoComprador eq 'Invitado' ? 'bg-warning text-dark' : 'bg-secondary')}"/>
                     </h:column>
-                    <h:column>
+                    <!-- Datos personales: solo para quienes atienden al cliente (ADMIN y VENTAS) -->
+                    <h:column rendered="#{menuBean.verVentas}">
                         <f:facet name="header">Documento / Teléfono</f:facet>
                         #{empty p.documentoComprador ? '-' : p.documentoComprador}
                         <div class="small text-muted">#{empty p.telefonoComprador ? '-' : p.telefonoComprador}</div>
