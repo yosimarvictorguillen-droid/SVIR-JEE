@@ -8,7 +8,7 @@
 | Apache Maven | 3.9 o superior |
 | Apache Tomcat | 11.0.x (Jakarta EE 11) |
 | MySQL Server | 8.x (probado con 8.4) |
-| Memoria | 1 GB libre para Tomcat; el `.war` pesa unos 47 MB por las librerías (POI, Hibernate, Jersey, Guava). |
+| Memoria | 1 GB libre para Tomcat; el `.war` pesa unos 58 MB por las librerías (POI, Hibernate, Jersey, Guava, BootsFaces). |
 
 Tomcat **no** incluye JSF ni CDI: Mojarra (Jakarta Faces 4.1) y Weld 6 viajan dentro del `.war`.
 
@@ -32,7 +32,7 @@ Tomcat **no** incluye JSF ni CDI: Mojarra (Jakarta Faces 4.1) y Weld 6 viajan de
 mvn clean package
 ```
 
-- Ejecuta las 56 pruebas; si alguna falla, no se genera el `.war`.
+- Ejecuta las 64 pruebas; si alguna falla, no se genera el `.war`.
 - Resultado: `target/svir-jee.war`.
 - Documentación técnica (Javadoc): `mvn javadoc:javadoc` → `target/reports/apidocs/index.html`.
 
@@ -86,6 +86,7 @@ Recomendación: ejecutar el respaldo cada día y copiarlo a otro equipo o a la n
 2. Entrar a `/svir-jee/api/productos` y ver el JSON.
 3. Entrar al panel con el ADMIN, abrir *Reportes* y descargar el Excel.
 4. Abrir *Administración > Auditoría* y comprobar que aparece el inicio de sesión.
+5. Abrir *Ventas > Inventario* (BootsFaces) y, en el dashboard, pulsar *Ver detalle* en *Alertas de stock*.
 
 ## 8. Problemas frecuentes
 

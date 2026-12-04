@@ -9,6 +9,7 @@ Código: paquete `com.svir.jee.api`. Las pruebas están en `ApiRestTest`.
 | `GET` | `/api/productos/{id}` | Público | Un producto activo; `404` si no existe. |
 | `GET` | `/api/pedidos/{id}/estado` | Público | Estado, canal, total y fecha de un pedido (sin datos personales). |
 | `PUT` | `/api/pedidos/{id}/estado` | Personal con sesión | Cambia el estado de un pedido. |
+| `POST` | `/api/documentos/validar` | Público | Revisa el formato de un documento (no consulta la base de datos). |
 
 ## Ejemplos
 
@@ -55,6 +56,19 @@ curl -X PUT http://localhost:8080/svir-jee/api/pedidos/12/estado \
 `CANCELADO` no se acepta por la API porque devuelve stock: se cancela desde la pantalla *Pedidos*.
 Cada cambio queda en la bitácora de auditoría (`API_ESTADO_PEDIDO`).
 
+## Validación de documento (`POST`)
+
+```bash
+curl -X POST http://localhost:8080/svir-jee/api/documentos/validar \
+     -H "Content-Type: application/json" -d '{"tipo":"DNI","documento":"1234"}'
+```
+
+```json
+{ "valido": false, "mensaje": "El DNI debe tener 8 dígitos." }
+```
+
+Tipos: `DNI`, `CE` y `PASAPORTE`. Sin cuerpo responde `400`.
+
 ## Códigos de respuesta
 
 | Código | Cuándo |
@@ -69,7 +83,7 @@ Cada cambio queda en la bitácora de auditoría (`API_ESTADO_PEDIDO`).
 
 Los errores devuelven `{"error": "mensaje"}`.
 
-## Uso desde la tienda (jQuery)
+## Uso desde las páginas (jQuery)
 
 La página *Mis pedidos* (`/tienda/mis-pedidos.xhtml`) consulta `GET /api/pedidos/{id}/estado` cada 20 segundos
 con `$.getJSON` mientras el pedido siga en curso, y se recarga sola cuando cambia el estado:
@@ -78,4 +92,19 @@ con `$.getJSON` mientras el pedido siga en curso, y se recarga sola cuando cambi
 $.getJSON(contexto + '/api/pedidos/' + id + '/estado').done(function (pedido) {
     if (pedido.estado !== estadoActual) { window.location.reload(); }
 });
+```
+
+Además:
+
+- El **checkout** (`/tienda/checkout.xhtml`) envía un `POST` con `$.ajax` a `/api/documentos/validar` al cambiar el documento y muestra el resultado bajo el campo.
+- El **panel de reparto** (`/app/jsf/repartidor.xhtml`) cambia el estado con un `PUT` con `$.ajax` a `/api/pedidos/{id}/estado` usando la sesión del personal.
+
+## Ajax a un WebServlet (fuera de la API)
+
+El dashboard JSF (`/app/jsf/dashboard.xhtml`, tarjeta *Alertas de stock*) llama con `$.getJSON` a
+`GET /svir-jee/app/ajax/stock-bajo`, atendido por `StockAjaxServlet`. Exige sesión del personal (`ADMIN`, `VENTAS` o
+`COCINA`).
+
+```json
+{ "productos": [ { "nombre": "Queque marmoleado", "stock": 1, "minimo": 4 } ], "ingredientes": [] }
 ```
