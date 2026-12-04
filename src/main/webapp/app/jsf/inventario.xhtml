@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:b="http://bootsfaces.net/ui">
+<!-- Pagina independiente (sin layout.xhtml): BootsFaces trae su propio Bootstrap 3 y no se mezcla con el Bootstrap 5
+     del resto del panel. La barra superior y los colores se replican aqui para que se vea igual. -->
+<h:head>
+    <title>Inventario - Dulce Momento</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+</h:head>
+<h:body styleClass="svir-bf">
+    <!-- Estilos en el body para que se apliquen despues de los de BootsFaces -->
+    <style>
+        body.svir-bf { background: #f8fafc; color: #1f2937; font-size: 14px;
+                       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+        body.svir-bf .container { max-width: 1140px; }
+        .svir-top { background: #1e293b; padding: 10px 0; margin-bottom: 24px; }
+        .svir-top .container { display: flex; align-items: center; flex-wrap: wrap; }
+        .svir-top .container::before, .svir-top .container::after { content: none; }
+        .svir-top a, .svir-top a:visited, .svir-top .svir-btn { color: rgba(255, 255, 255, .85); text-decoration: none; }
+        .svir-top a:hover, .svir-top a:focus, .svir-top .svir-btn:hover { color: #fff; text-decoration: none; }
+        .svir-marca { display: flex; align-items: center; font-size: 18px; font-weight: 700; margin-right: 18px; }
+        .svir-marca img { margin-right: 8px; }
+        .svir-etiqueta { background: #ffc107; color: #212529; border-radius: 5px; padding: 1px 6px;
+                         font-size: 11px; font-weight: 700; margin-left: 6px; }
+        .svir-item { padding: 6px 8px; }
+        .svir-menu { position: relative; }
+        .svir-btn { background: none; border: 0; padding: 6px 8px; }
+        .svir-sub { display: none; position: absolute; left: 0; top: 100%; z-index: 1000; min-width: 175px;
+                    background: #fff; border: 1px solid #dee2e6; border-radius: 6px; padding: 6px 0; }
+        .svir-menu:hover .svir-sub, .svir-menu:focus-within .svir-sub { display: block; }
+        .svir-top .svir-sub a { display: block; color: #212529; padding: 6px 16px; }
+        .svir-top .svir-sub a:hover { background: #f1f5f9; color: #212529; }
+        .svir-usuario { margin-left: auto; display: flex; align-items: center; color: rgba(255, 255, 255, .85); }
+        .svir-usuario form { margin: 0 0 0 14px; }
+        .svir-salir { background: transparent; border: 1px solid #f8f9fa; color: #f8f9fa; border-radius: 5px;
+                      padding: 3px 10px; font-size: 12px; }
+        .svir-salir:hover { background: #f8f9fa; color: #212529; }
+        .svir-titulo { font-size: 28px; font-weight: 500; margin: 0 0 16px; }
+        .svir-titulo small { font-size: 14px; color: #6c757d; }
+        body.svir-bf .panel { border-color: #dee2e6; border-radius: 8px; box-shadow: none; }
+        body.svir-bf .panel-heading { background: #fff; color: #334155; border-color: #dee2e6; font-weight: 600; }
+        body.svir-bf table.dataTable thead th { background: #f1f5f9; color: #334155; font-weight: 600; }
+        body.svir-bf table.dataTable td, body.svir-bf table.dataTable th { padding: 12px 14px; }
+        body.svir-bf .pagination .active a, body.svir-bf .pagination .active a:hover { background: #d97706; border-color: #d97706; }
+    </style>
+
+    <nav class="svir-top">
+        <div class="container">
+            <a class="svir-marca" href="#{request.contextPath}/app/jsf/dashboard.xhtml">
+                <img src="#{request.contextPath}/assets/img/logo-mark.svg" alt="Dulce Momento" width="28" height="28"/>
+                SVIR-JEE <span class="svir-etiqueta">JSF</span>
+            </a>
+            <h:link outcome="dashboard" value="Dashboard" styleClass="svir-item"/>
+
+            <ui:fragment rendered="#{menuBean.verVentas}">
+                <div class="svir-menu">
+                    <button type="button" class="svir-btn">Ventas ▾</button>
+                    <div class="svir-sub">
+                        <h:link outcome="productos" value="Productos"/>
+                        <h:link outcome="clientes" value="Clientes"/>
+                        <h:link outcome="invitados" value="Invitados"/>
+                        <h:link outcome="pedidos" value="Pedidos"/>
+                        <h:link outcome="pos" value="Punto de venta"/>
+                        <h:link outcome="inventario" value="Inventario"/>
+                    </div>
+                </div>
+            </ui:fragment>
+
+            <ui:fragment rendered="#{menuBean.verCocina}">
+                <div class="svir-menu">
+                    <button type="button" class="svir-btn">Cocina ▾</button>
+                    <div class="svir-sub">
+                        <h:link outcome="ingredientes" value="Ingredientes"/>
+                        <h:link outcome="recetas" value="Recetas"/>
+                        <h:link outcome="producciones" value="Producción"/>
+                    </div>
+                </div>
+            </ui:fragment>
+
+            <ui:fragment rendered="#{menuBean.verReparto}">
+                <h:link outcome="repartidor" value="Reparto" styleClass="svir-item"/>
+            </ui:fragment>
+
+            <ui:fragment rendered="#{menuBean.verAdmin}">
+                <div class="svir-menu">
+                    <button type="button" class="svir-btn">Administración ▾</button>
+                    <div class="svir-sub">
+                        <h:link outcome="movimientos" value="Movimientos"/>
+                        <h:link outcome="usuarios" value="Usuarios"/>
+                        <h:link outcome="reportes" value="Reportes"/>
+                        <h:link outcome="/app/jsf/auditoria" value="Auditoría"/>
+                    </div>
+                </div>
+            </ui:fragment>
+
+            <a class="svir-item" href="#{request.contextPath}/app/dashboard">Panel anterior (JSP)</a>
+
+            <div class="svir-usuario">
+                #{sessionScope.usuario.nombre}
+                <span class="svir-etiqueta">#{sessionScope.usuario.rol}</span>
+                <h:form>
+                    <h:commandButton value="Salir" action="#{loginBean.salir}" styleClass="svir-salir"/>
+                </h:form>
+            </div>
+        </div>
+    </nav>
+
+    <b:container>
+        <h:messages globalOnly="true"/>
+
+        <h1 class="svir-titulo">Inventario de productos <small>(versión JSF)</small></h1>
+
+        <b:row>
+            <b:column col-md="12">
+                <b:panel title="Productos activos: #{inventarioBean.productos.size()} - con stock bajo: #{inventarioBean.totalStockBajo}"
+                         collapsible="false">
+                    <b:dataTable value="#{inventarioBean.productos}" var="p" lang="es">
+                        <b:dataTableColumn value="#{p.nombre}" label="Producto"/>
+                        <b:dataTableColumn value="#{p.precio}" label="Precio (S/)"/>
+                        <b:dataTableColumn value="#{p.stock}" label="Stock"/>
+                        <b:dataTableColumn value="#{p.stockMinimo}" label="Stock mínimo"/>
+                    </b:dataTable>
+                </b:panel>
+            </b:column>
+        </b:row>
+    </b:container>
+</h:body>
+</html>

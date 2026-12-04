@@ -63,6 +63,14 @@
             </exclusions>
         </dependency>
 
+        <!-- BootsFaces 2.0 (componentes JSF sobre Bootstrap, version Jakarta). Solo se usa en /app/jsf/inventario.xhtml,
+             pagina aparte porque trae su propio Bootstrap y no debe mezclarse con el Bootstrap 5 del resto. -->
+        <dependency>
+            <groupId>net.bootsfaces</groupId>
+            <artifactId>bootsfaces</artifactId>
+            <version>2.0.1</version>
+        </dependency>
+
         <!-- CDI (Weld) - Necesario para los Managed Beans con @Named y sus Scopes en Tomcat -->
         <dependency>
             <groupId>org.jboss.weld.servlet</groupId>
