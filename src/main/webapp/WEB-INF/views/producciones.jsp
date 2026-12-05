@@ -10,7 +10,7 @@
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h5 class="mb-0">Ordenes de produccion</h5>
+    <h5 class="mb-0">Órdenes de producción</h5>
     <div>
         <a href="<%= ctx %>/app/producciones?action=porPedido" class="btn btn-sm btn-outline-secondary">
             <i class="bi bi-receipt"></i> Por pedido
@@ -25,7 +25,7 @@
     <div class="row g-2">
         <div class="col-md-3">
             <label class="form-label small mb-1">Buscar</label>
-            <input type="text" class="form-control form-control-sm" name="q" maxlength="100" value="<%= Filtros.attr(request, "fq") %>" placeholder="N° de produccion, pedido o responsable">
+            <input type="text" class="form-control form-control-sm" name="q" maxlength="100" value="<%= Filtros.attr(request, "fq") %>" placeholder="N° de producción, pedido o responsable">
         </div>
         <div class="col-md-2">
             <label class="form-label small mb-1">Tipo</label>
