@@ -85,7 +85,7 @@ public class CheckoutBean implements Serializable {
                     pedido.setNombreInvitado(comprador.nombre);
                 } catch (Compradores.ClienteExistenteException e) {
                     pedirLogin = true;
-                    Mensajes.aviso("Ese documento ya tiene una cuenta. Inicia sesion para continuar con tu compra.");
+                    Mensajes.aviso("Ese documento ya tiene una cuenta. Inicia sesión para continuar con tu compra.");
                     return null;
                 } catch (Compradores.ValidacionException e) {
                     Mensajes.error(e.getMessage());
@@ -96,7 +96,7 @@ public class CheckoutBean implements Serializable {
             if (delivery) {
                 pedido.setTipoOrigen(TipoOrigenPedido.DELIVERY);
                 if (limpiar(direccion, 255).isEmpty()) {
-                    Mensajes.error("La direccion es obligatoria para el delivery.");
+                    Mensajes.error("La dirección es obligatoria para el delivery.");
                     return null;
                 }
                 StringBuilder obs = new StringBuilder();
